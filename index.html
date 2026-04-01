@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Contact Center Metrics | Unlimited Calls, Real‑time Analytics</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Inter', -apple-system, 'Roboto', sans-serif;
+        }
+        body {
+            background: #eef2f8;
+            padding: 24px 20px;
+        }
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        /* toolbar */
+        .toolbar {
+            background: white;
+            border-radius: 32px;
+            padding: 16px 24px;
+            margin-bottom: 28px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.03);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+        .date-agent {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+        .date-agent label {
+            font-weight: 600;
+            color: #1f5e74;
+        }
+        input, select, button {
+            border-radius: 40px;
+            padding: 8px 16px;
+            border: 1px solid #cbdae2;
+            background: white;
+            font-size: 0.85rem;
+        }
+        button {
+            background: #2c7da0;
+            color: white;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button.secondary {
+            background: #eef2f6;
+            color: #1e4e62;
+            border: 1px solid #cbdae2;
+        }
+        button.small {
+            padding: 4px 12px;
+            font-size: 0.75rem;
+        }
+        button.danger {
+            background: #d9534f;
+        }
+        .status-badge {
+            background: #eafaf1;
+            border-radius: 30px;
+            padding: 4px 14px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+            margin-bottom: 28px;
+        }
+        @media (max-width: 900px) {
+            .grid-2col { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 1.6rem 1.8rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+        .card h2 {
+            margin-top: 0;
+            margin-bottom: 1.2rem;
+            font-size: 1.4rem;
+            border-left: 4px solid #2c7da0;
+            padding-left: 14px;
+        }
+        .input-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .input-row label {
+            width: 210px;
+            font-weight: 500;
+            color: #2b5e6e;
+        }
+        .input-row input {
+            flex: 1;
+            min-width: 130px;
+        }
+        .calls-table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        .calls-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+        .calls-table th, .calls-table td {
+            padding: 10px 6px;
+            border-bottom: 1px solid #e2edf2;
+            text-align: left;
+        }
+        .calls-table input, .calls-table select {
+            width: 100%;
+            padding: 6px 8px;
+            font-size: 0.75rem;
+        }
+        .metric-panel {
+            background: #fbfdff;
+            border-radius: 20px;
+            padding: 10px 0;
+        }
+        .metric-item {
+            background: #f9fafc;
+            border-radius: 20px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            transition: 0.1s;
+        }
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            color: #1a4a5c;
+        }
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .trend-icon {
+            font-size: 1.4rem;
+        }
+        .color-green { color: #1f8a4c; }
+        .color-yellow { color: #e68a2e; }
+        .color-red { color: #d9534f; }
+        .history-section {
+            background: white;
+            border-radius: 28px;
+            padding: 1.4rem 1.6rem;
+            margin-bottom: 24px;
+        }
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+            overflow-x: auto;
+            display: block;
+        }
+        .history-table th, .history-table td {
+            padding: 10px 6px;
+            border-bottom: 1px solid #e2edf2;
+            text-align: left;
+        }
+        .summary-flex {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 20px;
+        }
+        .summary-box {
+            background: #f1f6f9;
+            border-radius: 20px;
+            padding: 12px 20px;
+            flex: 1;
+            min-width: 140px;
+        }
+        .copy-note {
+            background: #f8f9fc;
+            border-radius: 20px;
+            padding: 12px 16px;
+            margin-top: 20px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            white-space: pre-wrap;
+            border-left: 3px solid #2c7da0;
+        }
+        .footer-note {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #6f8f9c;
+            margin-top: 20px;
+        }
+        hr {
+            margin: 20px 0;
+        }
+        button:active { transform: scale(0.97); }
+        .btn-add-call {
+            margin-top: 12px;
+            width: auto;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- toolbar -->
+    <div class="toolbar">
+        <div class="date-agent">
+            <div><label>📅 Date:</label> <input type="date" id="recordDate" style="width:140px;"></div>
+            <div><label>👤 Agent:</label> <input type="text" id="agentName" placeholder="Agent name" value="Andrea"></div>
+            <div><label>🏢 Team:</label> <select id="teamName"><option>Support</option><option>Sales</option><option>Tech</option><option>Billing</option></select></div>
+        </div>
+        <div class="actions">
+            <button id="saveBtn">💾 Save Record</button>
+            <button id="loadDateBtn" class="secondary">📂 Load selected date</button>
+            <button id="carryOverBtn" class="secondary">🔄 Carry over from previous day</button>
+            <button id="resetFormBtn" class="secondary">🗑️ Reset form</button>
+        </div>
+        <span id="saveStatus" class="status-badge">✓ Ready</span>
+    </div>
+
+    <!-- main grid -->
+    <div class="grid-2col">
+        <!-- left: inputs + call entries -->
+        <div class="card">
+            <h2>📝 Call Details & Schedule</h2>
+            <div class="input-row"><label>⏱️ Time Adhered (minutes)</label><input type="number" id="timeAdhered" value="432" step="1"></div>
+            <div class="input-row"><label>📅 Total Scheduled Time (min)</label><input type="number" id="totalScheduled" value="480" step="1"></div>
+            <div class="input-row"><label>🎯 AHT Target (seconds)</label><input type="number" id="ahtTarget" value="300" step="1"></div>
+            
+            <h3 style="margin-top:24px;">📞 Call Entries <span style="font-size:0.7rem;">(unlimited)</span></h3>
+            <div class="calls-table-container">
+                <table class="calls-table" id="callsTable">
+                    <thead>
+                        <tr>
+                            <th>Duration (min)</th><th>Hold (min)</th><th>ACW (min)</th><th>Knowledge (1-5)</th><th>Courtesy (1-5)</th><th>STR Score (1-5)</th><th>Transfer to Survey?</th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="callsTbody"></tbody>
+                </table>
+            </div>
+            <button id="addCallBtn" class="secondary btn-add-call">+ Add Call</button>
+        </div>
+
+        <!-- right: live metrics + trends -->
+        <div class="card">
+            <h2>📊 Realtime Metrics <span style="font-size:0.8rem;">(vs last saved)</span></h2>
+            <div class="metric-panel">
+                <div class="metric-item">
+                    <div class="metric-header">📊 Survey Take Rate (STR) <span>target ≥25%</span></div>
+                    <div><span id="strValue" class="metric-value">--</span> <span id="strTrend" class="trend-icon">→</span> <span id="strDelta" style="font-size:0.75rem;"></span></div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-header">📅 Schedule Conformance <span>target ≥95%</span></div>
+                    <div><span id="schedValue" class="metric-value">--</span> <span id="schedTrend" class="trend-icon">→</span> <span id="schedDelta"></span></div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-header">⏱️ Average Handle Time <span id="ahtTargetLabel">target ≤ --s</span></div>
+                    <div><span id="ahtDisplay" class="metric-value">--:--</span> <span id="ahtTrend" class="trend-icon">→</span> <span id="ahtDelta"></span></div>
+                    <div style="font-size:0.7rem;" id="ahtSecHint"></div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-header">⭐ CSAT (3‑category) <span>target ≥85%</span></div>
+                    <div><span id="csatValue" class="metric-value">--</span> <span id="csatTrend" class="trend-icon">→</span> <span id="csatDelta"></span></div>
+                </div>
+            </div>
+            <div class="footer-note" style="margin-top:8px;">↑ improvement ↓ decline → unchanged (compared to saved version)</div>
+        </div>
+    </div>
+
+    <!-- history, compare, summaries, copy-friendly note -->
+    <div class="history-section">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+            <h2 style="margin:0;">📆 Historical records</h2>
+            <div style="display:flex; gap:8px;">
+                <button id="weeklySummaryBtn" class="secondary small">📅 Weekly Summary</button>
+                <button id="monthlySummaryBtn" class="secondary small">📆 Monthly Summary</button>
+                <div style="display:flex; gap:6px; align-items:center;">
+                    <span>Compare with:</span>
+                    <input type="date" id="compareDatePicker">
+                    <button id="compareBtn" class="secondary small">Compare</button>
+                </div>
+            </div>
+        </div>
+        <div style="overflow-x: auto;">
+            <table class="history-table">
+                <thead>
+                    <tr><th>Date</th><th>Agent</th><th>Team</th><th>STR %</th><th>Conformance %</th><th>AHT (mm:ss)</th><th>CSAT %</th><th>Last updated</th><th>Action</th></tr>
+                </thead>
+                <tbody id="historyTableBody"><tr><td colspan="9">Loading...</td></tr></tbody>
+            </table>
+        </div>
+        <div id="summaryArea" style="margin-top: 20px;"></div>
+        <div id="compareResult" style="margin-top: 15px; background:#f4f9fe; border-radius: 20px; padding: 12px; font-size:0.85rem;"></div>
+        
+        <!-- Copy-friendly note -->
+        <div class="copy-note" id="copyNote">
+            <strong>📋 Copy-Friendly Note (click to select)</strong><br>
+            <span id="noteContent"></span>
+        </div>
+        <button id="copyNoteBtn" class="secondary small" style="margin-top:8px;">📋 Copy Note to Clipboard</button>
+    </div>
+    <div class="footer-note">
+        ✅ All data stored in browser. Add unlimited calls, edit any field – metrics update instantly. Save by date, load previous records, carry over unfinished entries.
+    </div>
+</div>
+
+<script>
+    // ----- Storage key -----
+    const STORAGE_KEY = "contact_center_metrics_unlimited";
+
+    // ----- Global calls array -----
+    let calls = [];  // each element: { duration, hold, acw, knowledge, courtesy, strScore, tts }
+
+    // ----- Helper: load all records -----
+    function getAllRecords() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        try { return JSON.parse(raw); } catch(e) { return []; }
+    }
+    function saveAllRecords(records) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+    function getRecordByDate(dateStr) {
+        const records = getAllRecords();
+        return records.find(r => r.date === dateStr) || null;
+    }
+
+    // ----- Metric calculations from current calls and schedule -----
+    function computeTotals() {
+        let totalCalls = calls.length;
+        let totalTalk = 0, totalHold = 0, totalACW = 0;
+        let totalKnowledge = 0, totalCourtesy = 0, totalSTRScore = 0;
+        let ttsCount = 0;
+        for (let c of calls) {
+            totalTalk += c.duration || 0;
+            totalHold += c.hold || 0;
+            totalACW += c.acw || 0;
+            totalKnowledge += c.knowledge || 0;
+            totalCourtesy += c.courtesy || 0;
+            totalSTRScore += c.strScore || 0;
+            if (c.tts) ttsCount++;
+        }
+        return { totalCalls, totalTalk, totalHold, totalACW, totalKnowledge, totalCourtesy, totalSTRScore, ttsCount };
+    }
+
+    function computeSTR() {
+        const { totalCalls, ttsCount } = computeTotals();
+        if (totalCalls > 0) return (ttsCount / totalCalls) * 100;
+        return null;
+    }
+    function computeSched() {
+        const adhered = parseFloat(document.getElementById('timeAdhered').value) || 0;
+        const scheduled = parseFloat(document.getElementById('totalScheduled').value) || 0;
+        if (scheduled > 0) return (adhered / scheduled) * 100;
+        return null;
+    }
+    function computeAHTMinutes() {
+        const { totalCalls, totalTalk, totalHold, totalACW } = computeTotals();
+        if (totalCalls > 0) return (totalTalk + totalHold + totalACW) / totalCalls;
+        return null;
+    }
+    function computeCSAT() {
+        const { totalCalls, totalKnowledge, totalCourtesy, totalSTRScore } = computeTotals();
+        if (totalCalls > 0) {
+            const totalScore = totalKnowledge + totalCourtesy + totalSTRScore;
+            const maxPossible = totalCalls * 15;
+            return (totalScore / maxPossible) * 100;
+        }
+        return null;
+    }
+    function formatAHT(minutes) {
+        if (minutes === null || isNaN(minutes)) return 'N/A';
+        const totalSecs = minutes * 60;
+        const mins = Math.floor(totalSecs / 60);
+        const secs = Math.floor(totalSecs % 60);
+        return `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+    }
+
+    // Color helpers
+    function getColorClass(value, type, ahtTargetSec = null) {
+        if (value === null) return '';
+        if (type === 'str') return value >= 25 ? 'color-green' : (value >= 15 ? 'color-yellow' : 'color-red');
+        if (type === 'sched') return value >= 95 ? 'color-green' : (value >= 85 ? 'color-yellow' : 'color-red');
+        if (type === 'csat') return value >= 85 ? 'color-green' : (value >= 70 ? 'color-yellow' : 'color-red');
+        if (type === 'aht' && ahtTargetSec) {
+            const ahtSec = value * 60;
+            return ahtSec <= ahtTargetSec ? 'color-green' : (ahtSec <= ahtTargetSec * 1.2 ? 'color-yellow' : 'color-red');
+        }
+        return '';
+    }
+
+    // Get saved metrics for current date (trend comparison)
+    function getSavedMetricsForCurrentDate() {
+        const currentDate = document.getElementById('recordDate').value;
+        if (!currentDate) return null;
+        const record = getRecordByDate(currentDate);
+        if (!record) return null;
+        // For saved metrics, we need to compute based on stored calls array and schedule
+        const savedCalls = record.calls || [];
+        let totalCalls = savedCalls.length;
+        let ttsCount = savedCalls.filter(c => c.tts).length;
+        let str = totalCalls > 0 ? (ttsCount / totalCalls) * 100 : null;
+        let sched = (record.timeAdhered && record.totalScheduled) ? (record.timeAdhered / record.totalScheduled) * 100 : null;
+        let totalTalk = 0, totalHold = 0, totalACW = 0, totalKnowledge = 0, totalCourtesy = 0, totalSTRScore = 0;
+        for (let c of savedCalls) {
+            totalTalk += c.duration || 0;
+            totalHold += c.hold || 0;
+            totalACW += c.acw || 0;
+            totalKnowledge += c.knowledge || 0;
+            totalCourtesy += c.courtesy || 0;
+            totalSTRScore += c.strScore || 0;
+        }
+        let ahtMin = totalCalls > 0 ? (totalTalk + totalHold + totalACW) / totalCalls : null;
+        let csat = totalCalls > 0 ? ((totalKnowledge + totalCourtesy + totalSTRScore) / (totalCalls * 15)) * 100 : null;
+        return { str, sched, ahtMin, csat };
+    }
+
+    // Update all metrics display, colors, trends, and copy note
+    function updateAllMetrics() {
+        const strCurr = computeSTR();
+        const schedCurr = computeSched();
+        const ahtMinCurr = computeAHTMinutes();
+        const csatCurr = computeCSAT();
+        const ahtTargetSec = parseFloat(document.getElementById('ahtTarget').value) || 300;
+        document.getElementById('ahtTargetLabel').innerHTML = `target ≤ ${ahtTargetSec}s`;
+
+        const saved = getSavedMetricsForCurrentDate();
+
+        // STR
+        const strSpan = document.getElementById('strValue');
+        if (strCurr !== null) {
+            strSpan.innerHTML = strCurr.toFixed(2) + '%';
+            strSpan.className = `metric-value ${getColorClass(strCurr, 'str')}`;
+        } else { strSpan.innerHTML = 'N/A'; strSpan.className = 'metric-value'; }
+
+        // Schedule
+        const schedSpan = document.getElementById('schedValue');
+        if (schedCurr !== null) {
+            schedSpan.innerHTML = schedCurr.toFixed(2) + '%';
+            schedSpan.className = `metric-value ${getColorClass(schedCurr, 'sched')}`;
+        } else { schedSpan.innerHTML = 'N/A'; schedSpan.className = 'metric-value'; }
+
+        // AHT
+        const ahtSpan = document.getElementById('ahtDisplay');
+        const ahtHint = document.getElementById('ahtSecHint');
+        if (ahtMinCurr !== null) {
+            ahtSpan.innerHTML = formatAHT(ahtMinCurr);
+            ahtSpan.className = `metric-value ${getColorClass(ahtMinCurr, 'aht', ahtTargetSec)}`;
+            ahtHint.innerHTML = `⏱️ ${(ahtMinCurr * 60).toFixed(1)} seconds avg`;
+        } else {
+            ahtSpan.innerHTML = 'N/A';
+            ahtSpan.className = 'metric-value';
+            ahtHint.innerHTML = '⏱️ No calls → AHT unavailable';
+        }
+
+        // CSAT
+        const csatSpan = document.getElementById('csatValue');
+        if (csatCurr !== null) {
+            csatSpan.innerHTML = csatCurr.toFixed(2) + '%';
+            csatSpan.className = `metric-value ${getColorClass(csatCurr, 'csat')}`;
+        } else { csatSpan.innerHTML = 'N/A'; csatSpan.className = 'metric-value'; }
+
+        // Trend arrows & deltas
+        function deltaStr(curr, savedVal, isAHT = false) {
+            if (curr === null || savedVal === null) return '';
+            const diff = curr - savedVal;
+            if (Math.abs(diff) < 0.01) return '';
+            const sign = diff > 0 ? '+' : '';
+            if (isAHT) return ` (${diff > 0 ? '+' : ''}${diff.toFixed(1)} min)`;
+            return ` (${sign}${diff.toFixed(1)}${isAHT ? 'min' : '%'})`;
+        }
+
+        if (saved && strCurr !== null && saved.str !== null) {
+            const diff = strCurr - saved.str;
+            const arrow = diff > 0 ? '↑' : (diff < 0 ? '↓' : '→');
+            document.getElementById('strTrend').innerHTML = arrow;
+            document.getElementById('strDelta').innerHTML = deltaStr(strCurr, saved.str);
+        } else { document.getElementById('strTrend').innerHTML = '→'; document.getElementById('strDelta').innerHTML = ''; }
+
+        if (saved && schedCurr !== null && saved.sched !== null) {
+            const diff = schedCurr - saved.sched;
+            const arrow = diff > 0 ? '↑' : (diff < 0 ? '↓' : '→');
+            document.getElementById('schedTrend').innerHTML = arrow;
+            document.getElementById('schedDelta').innerHTML = deltaStr(schedCurr, saved.sched);
+        } else { document.getElementById('schedTrend').innerHTML = '→'; document.getElementById('schedDelta').innerHTML = ''; }
+
+        if (saved && ahtMinCurr !== null && saved.ahtMin !== null) {
+            const diff = ahtMinCurr - saved.ahtMin;
+            const arrow = diff < 0 ? '↑' : (diff > 0 ? '↓' : '→');
+            document.getElementById('ahtTrend').innerHTML = arrow;
+            document.getElementById('ahtDelta').innerHTML = deltaStr(ahtMinCurr, saved.ahtMin, true);
+        } else { document.getElementById('ahtTrend').innerHTML = '→'; document.getElementById('ahtDelta').innerHTML = ''; }
+
+        if (saved && csatCurr !== null && saved.csat !== null) {
+            const diff = csatCurr - saved.csat;
+            const arrow = diff > 0 ? '↑' : (diff < 0 ? '↓' : '→');
+            document.getElementById('csatTrend').innerHTML = arrow;
+            document.getElementById('csatDelta').innerHTML = deltaStr(csatCurr, saved.csat);
+        } else { document.getElementById('csatTrend').innerHTML = '→'; document.getElementById('csatDelta').innerHTML = ''; }
+
+        // Update copy-friendly note
+        updateCopyNote();
+    }
+
+    // Generate copy note from current data
+    function updateCopyNote() {
+        const date = document.getElementById('recordDate').value;
+        const agent = document.getElementById('agentName').value.trim() || "Unknown";
+        const { totalCalls } = computeTotals();
+        const ahtMin = computeAHTMinutes();
+        const knowledgeAvg = totalCalls > 0 ? (computeTotals().totalKnowledge / totalCalls).toFixed(2) : '0';
+        const courtesyAvg = totalCalls > 0 ? (computeTotals().totalCourtesy / totalCalls).toFixed(2) : '0';
+        const str = computeSTR();
+        const tts = str !== null ? str.toFixed(2) + '%' : 'N/A';
+        const sched = computeSched();
+        let note = `${agent} - ${date}\n`;
+        note += `Number of Calls: ${totalCalls}\n`;
+        note += `AHT: ${ahtMin !== null ? formatAHT(ahtMin) : 'N/A'}\n`;
+        note += `Knowledge Score Average: ${knowledgeAvg}\n`;
+        note += `Courtesy Score Average: ${courtesyAvg}\n`;
+        note += `STR: ${str !== null ? str.toFixed(2)+'%' : 'N/A'}\n`;
+        note += `TTS (Transfer to Survey): ${tts}\n`;
+        note += `Conformance: ${sched !== null ? sched.toFixed(2)+'%' : 'N/A'}\n`;
+        note += `Adherence: ${sched !== null ? sched.toFixed(2)+'%' : 'N/A'}`;
+        document.getElementById('noteContent').innerText = note;
+    }
+
+    // ----- Render call rows from array, attach events -----
+    function renderCallRows() {
+        const tbody = document.getElementById('callsTbody');
+        tbody.innerHTML = '';
+        for (let i = 0; i < calls.length; i++) {
+            const call = calls[i];
+            const row = tbody.insertRow();
+            row.insertCell(0).innerHTML = `<input type="number" step="0.01" value="${call.duration}" class="call-duration" data-index="${i}">`;
+            row.insertCell(1).innerHTML = `<input type="number" step="0.01" value="${call.hold}" class="call-hold" data-index="${i}">`;
+            row.insertCell(2).innerHTML = `<input type="number" step="0.01" value="${call.acw}" class="call-acw" data-index="${i}">`;
+            row.insertCell(3).innerHTML = `<input type="number" step="0.01" min="1" max="5" value="${call.knowledge}" class="call-knowledge" data-index="${i}">`;
+            row.insertCell(4).innerHTML = `<input type="number" step="0.01" min="1" max="5" value="${call.courtesy}" class="call-courtesy" data-index="${i}">`;
+            row.insertCell(5).innerHTML = `<input type="number" step="0.01" min="1" max="5" value="${call.strScore}" class="call-strScore" data-index="${i}">`;
+            row.insertCell(6).innerHTML = `<select class="call-tts" data-index="${i}"><option value="false">No</option><option value="true" ${call.tts ? 'selected' : ''}>Yes</option></select>`;
+            const delBtn = document.createElement('button');
+            delBtn.textContent = '✖';
+            delBtn.className = 'secondary small';
+            delBtn.style.padding = '2px 8px';
+            delBtn.onclick = (function(idx) { return () => removeCall(idx); })(i);
+            row.insertCell(7).appendChild(delBtn);
+        }
+        // Attach event listeners to all inputs
+        document.querySelectorAll('.call-duration').forEach(inp => inp.addEventListener('input', (e) => updateCallField(e, 'duration')));
+        document.querySelectorAll('.call-hold').forEach(inp => inp.addEventListener('input', (e) => updateCallField(e, 'hold')));
+        document.querySelectorAll('.call-acw').forEach(inp => inp.addEventListener('input', (e) => updateCallField(e, 'acw')));
+        document.querySelectorAll('.call-knowledge').forEach(inp => inp.addEventListener('input', (e) => updateCallField(e, 'knowledge')));
+        document.querySelectorAll('.call-courtesy').forEach(inp => inp.addEventListener('input', (e) => updateCallField(e, 'courtesy')));
+        document.querySelectorAll('.call-strScore').forEach(inp => inp.addEventListener('input', (e) => updateCallField(e, 'strScore')));
+        document.querySelectorAll('.call-tts').forEach(sel => sel.addEventListener('change', (e) => updateCallField(e, 'tts')));
+    }
+
+    function updateCallField(event, field) {
+        const index = parseInt(event.target.getAttribute('data-index'));
+        if (isNaN(index)) return;
+        let value = event.target.value;
+        if (field === 'tts') value = value === 'true';
+        else if (field !== 'tts') value = parseFloat(value) || 0;
+        calls[index][field] = value;
+        updateAllMetrics();
+    }
+
+    function addCall() {
+        calls.push({
+            duration: 0, hold: 0, acw: 0,
+            knowledge: 5, courtesy: 5, strScore: 5,
+            tts: false
+        });
+        renderCallRows();
+        updateAllMetrics();
+    }
+
+    function removeCall(index) {
+        calls.splice(index, 1);
+        renderCallRows();
+        updateAllMetrics();
+    }
+
+    // ----- Save current record -----
+    function saveCurrentRecord() {
+        const date = document.getElementById('recordDate').value;
+        if (!date) { alert("Please select a date."); return false; }
+        const agent = document.getElementById('agentName').value.trim() || "Unknown";
+        const team = document.getElementById('teamName').value;
+        const timeAdhered = parseFloat(document.getElementById('timeAdhered').value) || 0;
+        const totalScheduled = parseFloat(document.getElementById('totalScheduled').value) || 0;
+        const ahtTarget = parseFloat(document.getElementById('ahtTarget').value) || 300;
+        const record = {
+            date, agent, team, timeAdhered, totalScheduled, ahtTarget,
+            calls: calls.map(c => ({ ...c })), // deep copy
+            lastUpdated: new Date().toISOString()
+        };
+        let records = getAllRecords();
+        const idx = records.findIndex(r => r.date === date);
+        if (idx >= 0) records[idx] = record;
+        else records.push(record);
+        saveAllRecords(records);
+        document.getElementById('saveStatus').innerText = `✓ Saved ${date} ${new Date().toLocaleTimeString()}`;
+        setTimeout(() => { if(document.getElementById('recordDate').value === date) document.getElementById('saveStatus').innerText = '✓ Ready'; }, 2000);
+        refreshHistoryTable();
+        updateAllMetrics();
+        return true;
+    }
+
+    // Load record into form
+    function loadRecordIntoForm(dateStr) {
+        const record = getRecordByDate(dateStr);
+        if (!record) {
+            alert(`No record for ${dateStr}. Start fresh.`);
+            return false;
+        }
+        document.getElementById('agentName').value = record.agent;
+        document.getElementById('teamName').value = record.team;
+        document.getElementById('timeAdhered').value = record.timeAdhered;
+        document.getElementById('totalScheduled').value = record.totalScheduled;
+        document.getElementById('ahtTarget').value = record.ahtTarget;
+        calls = (record.calls || []).map(c => ({ ...c }));
+        renderCallRows();
+        updateAllMetrics();
+        document.getElementById('saveStatus').innerText = `📂 Loaded ${dateStr}`;
+        return true;
+    }
+
+    // Carry over from previous day
+    function carryOverFromPrevious() {
+        const currentDate = document.getElementById('recordDate').value;
+        if (!currentDate) { alert("Select a date first."); return; }
+        const allRecords = getAllRecords();
+        if (allRecords.length === 0) { alert("No previous records."); return; }
+        const sorted = [...allRecords].sort((a,b) => b.date.localeCompare(a.date));
+        let prev = null;
+        for (let rec of sorted) if (rec.date < currentDate) { prev = rec; break; }
+        if (!prev) { alert("No earlier date found."); return; }
+        loadRecordIntoForm(prev.date);
+        document.getElementById('recordDate').value = currentDate; // keep target date, but data from previous
+        document.getElementById('saveStatus').innerText = `↻ Carried over from ${prev.date}`;
+        updateAllMetrics();
+    }
+
+    // Reset form (clear all calls and schedule)
+    function resetForm() {
+        if (confirm("Reset all data? Calls and schedule will be cleared.")) {
+            calls = [];
+            renderCallRows();
+            document.getElementById('timeAdhered').value = 0;
+            document.getElementById('totalScheduled').value = 0;
+            document.getElementById('ahtTarget').value = 300;
+            updateAllMetrics();
+            document.getElementById('saveStatus').innerText = '⟳ Form reset';
+        }
+    }
+
+    // Refresh history table
+    function refreshHistoryTable() {
+        const records = getAllRecords();
+        records.sort((a,b) => b.date.localeCompare(a.date));
+        const tbody = document.getElementById('historyTableBody');
+        if (records.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="9">No records yet. Save your first entry.</td></tr>';
+            return;
+        }
+        let html = '';
+        for (let rec of records) {
+            const totalCalls = rec.calls.length;
+            const ttsCount = rec.calls.filter(c => c.tts).length;
+            const str = totalCalls ? (ttsCount / totalCalls) * 100 : null;
+            const sched = (rec.timeAdhered && rec.totalScheduled) ? (rec.timeAdhered / rec.totalScheduled) * 100 : null;
+            let totalTalk=0,totalHold=0,totalACW=0,totalKnow=0,totalCour=0,totalSTR=0;
+            for (let c of rec.calls) {
+                totalTalk += c.duration||0; totalHold += c.hold||0; totalACW += c.acw||0;
+                totalKnow += c.knowledge||0; totalCour += c.courtesy||0; totalSTR += c.strScore||0;
+            }
+            const ahtMin = totalCalls ? (totalTalk+totalHold+totalACW)/totalCalls : null;
+            const csat = totalCalls ? ((totalKnow+totalCour+totalSTR)/(totalCalls*15))*100 : null;
+            const lastUp = rec.lastUpdated ? new Date(rec.lastUpdated).toLocaleString() : 'unknown';
+            html += `<tr>
+                <td>${rec.date}</td><td>${rec.agent}</td><td>${rec.team}</td>
+                <td>${str !== null ? str.toFixed(1)+'%' : 'N/A'}</td>
+                <td>${sched !== null ? sched.toFixed(1)+'%' : 'N/A'}</td>
+                <td>${ahtMin !== null ? formatAHT(ahtMin) : 'N/A'}</td>
+                <td>${csat !== null ? csat.toFixed(1)+'%' : 'N/A'}</td>
+                <td style="font-size:0.7rem;">${lastUp}</td>
+                <td><button class="secondary small" onclick="window.loadSpecificDate('${rec.date}')">Load</button></td>
+            </tr>`;
+        }
+        tbody.innerHTML = html;
+    }
+    window.loadSpecificDate = function(date) {
+        document.getElementById('recordDate').value = date;
+        loadRecordIntoForm(date);
+    };
+
+    // Weekly/monthly summaries
+    function getPeriodSummary(period) {
+        const records = getAllRecords();
+        if (records.length === 0) return "No data available.";
+        const today = new Date();
+        let filtered = [];
+        if (period === 'week') {
+            const start = new Date(today); start.setDate(today.getDate() - today.getDay()); start.setHours(0,0,0,0);
+            filtered = records.filter(r => new Date(r.date) >= start);
+        } else {
+            const start = new Date(today.getFullYear(), today.getMonth(), 1);
+            filtered = records.filter(r => new Date(r.date) >= start);
+        }
+        if (filtered.length === 0) return `No records for this ${period}.`;
+        let sumSTR=0, sumSched=0, sumAHT=0, sumCSAT=0, cntSTR=0, cntSched=0, cntAHT=0, cntCSAT=0;
+        filtered.forEach(rec => {
+            const totalCalls = rec.calls.length;
+            const ttsCount = rec.calls.filter(c => c.tts).length;
+            const str = totalCalls ? (ttsCount/totalCalls)*100 : null;
+            const sched = (rec.timeAdhered && rec.totalScheduled) ? (rec.timeAdhered/rec.totalScheduled)*100 : null;
+            let totalTalk=0,totalHold=0,totalACW=0,totalKnow=0,totalCour=0,totalSTR=0;
+            rec.calls.forEach(c => {
+                totalTalk+=c.duration||0; totalHold+=c.hold||0; totalACW+=c.acw||0;
+                totalKnow+=c.knowledge||0; totalCour+=c.courtesy||0; totalSTR+=c.strScore||0;
+            });
+            const ahtMin = totalCalls ? (totalTalk+totalHold+totalACW)/totalCalls : null;
+            const csat = totalCalls ? ((totalKnow+totalCour+totalSTR)/(totalCalls*15))*100 : null;
+            if (str !== null) { sumSTR += str; cntSTR++; }
+            if (sched !== null) { sumSched += sched; cntSched++; }
+            if (ahtMin !== null) { sumAHT += ahtMin; cntAHT++; }
+            if (csat !== null) { sumCSAT += csat; cntCSAT++; }
+        });
+        const avgSTR = cntSTR ? (sumSTR/cntSTR).toFixed(1) : 'N/A';
+        const avgSched = cntSched ? (sumSched/cntSched).toFixed(1) : 'N/A';
+        const avgAHT = cntAHT ? formatAHT(sumAHT/cntAHT) : 'N/A';
+        const avgCSAT = cntCSAT ? (sumCSAT/cntCSAT).toFixed(1) : 'N/A';
+        return `<div class="summary-flex">
+            <div class="summary-box">📊 ${period==='week'?'Weekly':'Monthly'} STR: ${avgSTR}%</div>
+            <div class="summary-box">📅 Conformance: ${avgSched}%</div>
+            <div class="summary-box">⏱️ Avg AHT: ${avgAHT}</div>
+            <div class="summary-box">⭐ CSAT: ${avgCSAT}%</div>
+        </div>`;
+    }
+    function showWeekly() { document.getElementById('summaryArea').innerHTML = getPeriodSummary('week'); }
+    function showMonthly() { document.getElementById('summaryArea').innerHTML = getPeriodSummary('month'); }
+
+    // Compare with selected date
+    function compareWithDate() {
+        const currDate = document.getElementById('recordDate').value;
+        const compDate = document.getElementById('compareDatePicker').value;
+        if (!currDate || !compDate) { alert("Select both dates."); return; }
+        const currRec = getRecordByDate(currDate);
+        const compRec = getRecordByDate(compDate);
+        if (!currRec) { alert(`No record for ${currDate}. Save first.`); return; }
+        if (!compRec) { alert(`No record for ${compDate}.`); return; }
+        function getMetrics(rec) {
+            const totalCalls = rec.calls.length;
+            const ttsCount = rec.calls.filter(c => c.tts).length;
+            const str = totalCalls ? (ttsCount/totalCalls)*100 : null;
+            const sched = (rec.timeAdhered && rec.totalScheduled) ? (rec.timeAdhered/rec.totalScheduled)*100 : null;
+            let totalTalk=0,totalHold=0,totalACW=0,totalKnow=0,totalCour=0,totalSTR=0;
+            rec.calls.forEach(c => {
+                totalTalk+=c.duration||0; totalHold+=c.hold||0; totalACW+=c.acw||0;
+                totalKnow+=c.knowledge||0; totalCour+=c.courtesy||0; totalSTR+=c.strScore||0;
+            });
+            const ahtMin = totalCalls ? (totalTalk+totalHold+totalACW)/totalCalls : null;
+            const csat = totalCalls ? ((totalKnow+totalCour+totalSTR)/(totalCalls*15))*100 : null;
+            return { str, sched, ahtMin, csat };
+        }
+        const curr = getMetrics(currRec);
+        const comp = getMetrics(compRec);
+        let html = `<strong>📈 Comparison: ${currDate} vs ${compDate}</strong><br>`;
+        html += `STR: ${curr.str !== null ? curr.str.toFixed(1)+'%' : 'N/A'} vs ${comp.str !== null ? comp.str.toFixed(1)+'%' : 'N/A'} (diff: ${curr.str!==null && comp.str!==null ? (curr.str-comp.str).toFixed(1)+'%' : 'N/A'})<br>`;
+        html += `Conformance: ${curr.sched !== null ? curr.sched.toFixed(1)+'%' : 'N/A'} vs ${comp.sched !== null ? comp.sched.toFixed(1)+'%' : 'N/A'} (${curr.sched!==null && comp.sched!==null ? (curr.sched-comp.sched).toFixed(1)+'%' : 'N/A'})<br>`;
+        html += `AHT: ${curr.ahtMin !== null ? formatAHT(curr.ahtMin) : 'N/A'} vs ${comp.ahtMin !== null ? formatAHT(comp.ahtMin) : 'N/A'} (${curr.ahtMin!==null && comp.ahtMin!==null ? (curr.ahtMin-comp.ahtMin).toFixed(1)+' min' : 'N/A'})<br>`;
+        html += `CSAT: ${curr.csatsaved !== null ? curr.csatsaved.toFixed(1)+'%' : 'N/A'} vs ${comp.csatsaved !== null ? comp.csatsaved.toFixed(1)+'%' : 'N/A'} (${curr.csatsaved!==null && comp.csatsaved!==null ? (curr.csatsaved-comp.csatsaved).toFixed(1)+'%' : 'N/A'})`;
+        document.getElementById('compareResult').innerHTML = html;
+    }
+
+    // Copy note to clipboard
+    function copyNoteToClipboard() {
+        const noteText = document.getElementById('noteContent').innerText;
+        navigator.clipboard.writeText(noteText).then(() => alert('Note copied!')).catch(() => alert('Manual copy needed'));
+    }
+
+    // ----- Event binding & init -----
+    function bindEvents() {
+        document.getElementById('saveBtn').addEventListener('click', saveCurrentRecord);
+        document.getElementById('loadDateBtn').addEventListener('click', () => loadRecordIntoForm(document.getElementById('recordDate').value));
+        document.getElementById('carryOverBtn').addEventListener('click', carryOverFromPrevious);
+        document.getElementById('resetFormBtn').addEventListener('click', resetForm);
+        document.getElementById('weeklySummaryBtn').addEventListener('click', showWeekly);
+        document.getElementById('monthlySummaryBtn').addEventListener('click', showMonthly);
+        document.getElementById('compareBtn').addEventListener('click', compareWithDate);
+        document.getElementById('copyNoteBtn').addEventListener('click', copyNoteToClipboard);
+        document.getElementById('addCallBtn').addEventListener('click', addCall);
+        document.getElementById('timeAdhered').addEventListener('input', updateAllMetrics);
+        document.getElementById('totalScheduled').addEventListener('input', updateAllMetrics);
+        document.getElementById('ahtTarget').addEventListener('input', updateAllMetrics);
+        document.getElementById('agentName').addEventListener('input', updateCopyNote);
+        document.getElementById('teamName').addEventListener('change', updateCopyNote);
+        document.getElementById('recordDate').addEventListener('change', () => { updateAllMetrics(); refreshHistoryTable(); });
+    }
+
+    function init() {
+        bindEvents();
+        const today = new Date().toISOString().slice(0,10);
+        document.getElementById('recordDate').value = today;
+        document.getElementById('compareDatePicker').value = today;
+        // try to load existing for today
+        const existing = getRecordByDate(today);
+        if (existing) loadRecordIntoForm(today);
+        else {
+            // default sample calls (to match example)
+            calls = [
+                { duration: 23.2, hold: 0, acw: 0, knowledge: 4.92, courtesy: 4.96, strScore: 4.8, tts: true },
+                { duration: 23.2, hold: 0, acw: 0, knowledge: 4.92, courtesy: 4.96, strScore: 4.8, tts: true }
+            ];
+            renderCallRows();
+            updateAllMetrics();
+        }
+        refreshHistoryTable();
+    }
+    init();
+</script>
+</body>
+</html>
