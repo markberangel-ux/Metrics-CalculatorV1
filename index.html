@@ -1,845 +1,1608 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Contact Center Metrics | Unlimited Calls, Real‑time Analytics</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QA Scorecard + AHT Dashboard | Enterprise Analytics</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js">
+    </script>
     <style>
-        * {
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+        :root {
+            --bg-deep: #0a0e17;
+            --bg-primary: #111827;
+            --bg-secondary: #161c2b;
+            --bg-card: #1a2032;
+            --bg-card-alt: #1e2640;
+            --bg-glass: rgba(22, 28, 43, 0.75);
+            --bg-input: #1a2035;
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --border-card: rgba(255, 255, 255, 0.10);
+            --border-active: rgba(255, 255, 255, 0.18);
+            --text-primary: #e8ecf4;
+            --text-secondary: #9aa4bf;
+            --text-muted: #6b7394;
+            --accent-blue: #4f8fff;
+            --accent-purple: #8b5cf6;
+            --accent-cyan: #06b6d4;
+            --accent-gold: #f0b429;
+            --accent-green: #22c55e;
+            --accent-red: #ef4444;
+            --accent-orange: #f97316;
+            --accent-pink: #ec4899;
+            --gradient-1: linear-gradient(135deg, #4f8fff 0%, #8b5cf6 100%);
+            --gradient-2: linear-gradient(135deg, #06b6d4 0%, #4f8fff 100%);
+            --gradient-3: linear-gradient(135deg, #f0b429 0%, #f97316 100%);
+            --gradient-4: linear-gradient(135deg, #22c55e 0%, #06b6d4 100%);
+            --gradient-5: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+            --gradient-dark: linear-gradient(180deg, #111827 0%, #0a0e17 100%);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
+            --shadow-glow-blue: 0 0 30px rgba(79, 143, 255, 0.25);
+            --shadow-glow-purple: 0 0 30px rgba(139, 92, 246, 0.25);
+            --shadow-glow-gold: 0 0 30px rgba(240, 180, 41, 0.2);
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-xl: 24px;
+            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+            --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-bounce: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        [data-theme="light"] {
+            --bg-deep: #f0f2f7;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f5f6fa;
+            --bg-card: #ffffff;
+            --bg-card-alt: #f8f9fc;
+            --bg-glass: rgba(255, 255, 255, 0.8);
+            --bg-input: #f8f9fc;
+            --border-subtle: rgba(0, 0, 0, 0.06);
+            --border-card: rgba(0, 0, 0, 0.08);
+            --border-active: rgba(0, 0, 0, 0.15);
+            --text-primary: #1a1d2e;
+            --text-secondary: #4a5070;
+            --text-muted: #7a8099;
+        }
+
+        [data-theme="barbie"] {
+            --bg-deep: #ffe6f0;
+            --bg-primary: #fff0f5;
+            --bg-secondary: #ffe1ec;
+            --bg-card: #fff5f8;
+            --bg-card-alt: #ffdae6;
+            --bg-glass: rgba(255, 240, 245, 0.8);
+            --bg-input: #fff0f5;
+            --border-subtle: rgba(233, 30, 99, 0.12);
+            --border-card: rgba(233, 30, 99, 0.2);
+            --border-active: rgba(233, 30, 99, 0.35);
+            --text-primary: #880e4f;
+            --text-secondary: #ad1457;
+            --text-muted: #c2185b;
+            --accent-blue: #e91e63;
+            --accent-purple: #ab47bc;
+            --accent-cyan: #00bcd4;
+            --accent-gold: #f48fb1;
+            --accent-green: #4caf50;
+            --accent-red: #e53935;
+            --accent-orange: #ff7043;
+            --accent-pink: #d81b60;
+            --gradient-1: linear-gradient(135deg, #f48fb1, #e91e63);
+            --gradient-2: linear-gradient(135deg, #ce93d8, #ab47bc);
+            --gradient-3: linear-gradient(135deg, #f8bbd0, #f48fb1);
+            --gradient-4: linear-gradient(135deg, #81c784, #4db6ac);
+            --gradient-5: linear-gradient(135deg, #f06292, #ba68c8);
+            --gradient-dark: linear-gradient(180deg, #ffe6f0, #fff0f5);
+            --shadow-sm: 0 2px 8px rgba(233,30,99,0.15);
+            --shadow-md: 0 8px 24px rgba(233,30,99,0.2);
+            --shadow-lg: 0 16px 48px rgba(233,30,99,0.25);
+            --shadow-glow-blue: 0 0 30px rgba(233,30,99,0.3);
+            --shadow-glow-purple: 0 0 30px rgba(156,39,176,0.25);
+            --shadow-glow-gold: 0 0 20px rgba(244,143,177,0.3);
+        }
+
+        [data-theme="apple"] {
+            --bg-deep: #d4d8f0;
+            --bg-primary: rgba(255,255,255,0.5);
+            --bg-secondary: rgba(255,255,255,0.35);
+            --bg-card: rgba(255,255,255,0.25);
+            --bg-card-alt: rgba(255,255,255,0.45);
+            --bg-glass: rgba(255,255,255,0.2);
+            --bg-input: rgba(255,255,255,0.4);
+            --border-subtle: rgba(255,255,255,0.3);
+            --border-card: rgba(255,255,255,0.4);
+            --border-active: rgba(255,255,255,0.7);
+            --text-primary: #1a1a2e;
+            --text-secondary: #2a2a4a;
+            --text-muted: #4a4a6a;
+            --accent-blue: #0071e3;
+            --accent-purple: #8944ab;
+            --accent-cyan: #00b8d4;
+            --accent-gold: #f5a623;
+            --accent-green: #34c759;
+            --accent-red: #ff3b30;
+            --accent-orange: #ff9500;
+            --accent-pink: #ff2d55;
+            --gradient-1: linear-gradient(135deg, #0071e3, #8944ab);
+            --gradient-2: linear-gradient(135deg, #00b8d4, #0071e3);
+            --gradient-3: linear-gradient(135deg, #f5a623, #ff9500);
+            --gradient-4: linear-gradient(135deg, #34c759, #00b8d4);
+            --gradient-5: linear-gradient(135deg, #ff2d55, #8944ab);
+            --gradient-dark: linear-gradient(180deg, #e0e5ff, #f5f0ff);
+            --shadow-sm: 0 2px 12px rgba(0,0,0,0.06);
+            --shadow-md: 0 12px 30px rgba(0,0,0,0.1);
+            --shadow-lg: 0 20px 50px rgba(0,0,0,0.15);
+            --shadow-glow-blue: 0 0 30px rgba(0,113,227,0.25);
+            --shadow-glow-purple: 0 0 30px rgba(137,68,171,0.25);
+            --shadow-glow-gold: 0 0 25px rgba(245,166,35,0.2);
+        }
+        [data-theme="apple"] body {
+            background: linear-gradient(135deg, #d0d8f0 0%, #f0d8d8 50%, #d0f0d8 100%);
+            background-attachment: fixed;
+        }
+        [data-theme="apple"] .glass-card,
+        [data-theme="apple"] .stat-card,
+        [data-theme="apple"] .navbar {
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            background: rgba(255,255,255,0.25);
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+        [data-theme="apple"] .navbar {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+        }
+
+        *,
+        *::before,
+        *::after {
             box-sizing: border-box;
-            font-family: system-ui, 'Segoe UI', 'Inter', -apple-system, 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        html {
+            scroll-behavior: smooth;
         }
         body {
-            background: #eef2f8;
-            padding: 24px 20px;
+            font-family: var(--font-sans);
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            font-size: 13.5px;
+            line-height: 1.5;
+            transition: background 0.4s, color 0.4s;
+            -webkit-font-smoothing: antialiased;
         }
-        .container {
-            max-width: 1600px;
-            margin: 0 auto;
-        }
-        /* toolbar */
-        .toolbar {
-            background: white;
-            border-radius: 32px;
-            padding: 16px 24px;
-            margin-bottom: 28px;
-            box-shadow: 0 6px 14px rgba(0,0,0,0.03);
+
+        .app-shell {
+            min-height: 100vh;
             display: flex;
-            flex-wrap: wrap;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-card);
+            display: flex;
+            align-items: center;
             justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-        }
-        .date-agent {
-            display: flex;
+            padding: 10px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 500;
+            gap: 12px;
             flex-wrap: wrap;
-            gap: 15px;
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-smooth);
+        }
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            white-space: nowrap;
+        }
+        .navbar-brand .brand-icon {
+            font-size: 22px;
+            -webkit-text-fill-color: initial;
+        }
+        .navbar-tabs {
+            display: flex;
+            gap: 2px;
+            background: var(--bg-card);
+            border-radius: 30px;
+            padding: 3px;
+            border: 1px solid var(--border-subtle);
+        }
+        .nav-tab {
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 7px 16px;
+            border: none;
+            border-radius: 28px;
+            cursor: pointer;
+            letter-spacing: 0.01em;
+            background: transparent;
+            color: var(--text-secondary);
+            transition: all var(--transition-smooth);
+            white-space: nowrap;
+            position: relative;
+        }
+        .nav-tab.active {
+            background: var(--gradient-1);
+            color: #fff;
+            box-shadow: var(--shadow-glow-blue);
+        }
+        .nav-tab:hover:not(.active) {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .navbar-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
             align-items: center;
         }
-        .date-agent label {
+        .btn {
+            font-family: var(--font-sans);
+            font-size: 11px;
             font-weight: 600;
-            color: #1f5e74;
-        }
-        input, select, button {
-            border-radius: 40px;
-            padding: 8px 16px;
-            border: 1px solid #cbdae2;
-            background: white;
-            font-size: 0.85rem;
-        }
-        button {
-            background: #2c7da0;
-            color: white;
-            font-weight: 600;
-            border: none;
+            padding: 7px 13px;
+            border: 1px solid var(--border-card);
+            border-radius: 22px;
             cursor: pointer;
-            transition: 0.2s;
+            letter-spacing: 0.02em;
+            transition: all var(--transition-smooth);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
         }
-        button.secondary {
-            background: #eef2f6;
-            color: #1e4e62;
-            border: 1px solid #cbdae2;
+        .btn:hover {
+            border-color: var(--border-active);
+            color: var(--text-primary);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
         }
-        button.small {
-            padding: 4px 12px;
-            font-size: 0.75rem;
+        .btn:active {
+            transform: scale(0.97);
         }
-        button.danger {
-            background: #d9534f;
+        .btn-accent {
+            background: var(--gradient-1);
+            color: #fff;
+            border: none;
+            font-weight: 700;
         }
-        .status-badge {
-            background: #eafaf1;
-            border-radius: 30px;
-            padding: 4px 14px;
-            font-size: 0.8rem;
-            font-weight: 500;
+        .btn-accent:hover {
+            box-shadow: var(--shadow-glow-blue);
+            color: #fff;
         }
+        .btn-outline-gold {
+            border-color: rgba(240, 180, 41, 0.4);
+            color: var(--accent-gold);
+        }
+        .btn-outline-red {
+            border-color: rgba(239, 68, 68, 0.4);
+            color: var(--accent-red);
+        }
+        .btn-icon {
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            border-radius: 50%;
+            justify-content: center;
+            font-size: 15px;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 16px 20px;
+            max-width: 1500px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        .tab-page {
+            display: none;
+            animation: fadeSlideIn 0.4s ease;
+        }
+        .tab-page.active {
+            display: block;
+        }
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: none; }
+        }
+
+        .glass-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-smooth);
+            overflow: hidden;
+        }
+        .glass-card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--border-active);
+        }
+        .glass-card-header {
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .glass-card-title {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .glass-card-body {
+            padding: 14px 18px;
+        }
+        .glass-card-body.no-padding {
+            padding: 0;
+        }
+
+        .stat-cards-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .stat-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-md);
+            padding: 16px 18px;
+            transition: all var(--transition-bounce);
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -30px;
+            right: -30px;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            opacity: 0.15;
+            transition: all var(--transition-smooth);
+        }
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--border-active);
+        }
+        .stat-card:hover::before {
+            transform: scale(1.3);
+            opacity: 0.25;
+        }
+        .stat-card.accent-blue::before    { background: var(--accent-blue); }
+        .stat-card.accent-purple::before  { background: var(--accent-purple); }
+        .stat-card.accent-cyan::before    { background: var(--accent-cyan); }
+        .stat-card.accent-gold::before    { background: var(--accent-gold); }
+        .stat-card.accent-green::before   { background: var(--accent-green); }
+        .stat-card.accent-red::before     { background: var(--accent-red); }
+        .stat-card-icon {
+            font-size: 22px;
+            margin-bottom: 6px;
+        }
+        .stat-card-label {
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .stat-card-value {
+            font-family: var(--font-mono);
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1;
+            letter-spacing: -0.02em;
+        }
+        .stat-card-sub {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        .stat-card-trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-top: 6px;
+        }
+        .trend-up       { color: #22c55e; background: rgba(34, 197, 94, 0.12); }
+        .trend-down     { color: #ef4444; background: rgba(239, 68, 68, 0.12); }
+        .trend-neutral  { color: #f0b429; background: rgba(240, 180, 41, 0.12); }
+
+        .progress-wrapper {
+            margin: 6px 0;
+        }
+        .progress-label-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            margin-bottom: 3px;
+            color: var(--text-secondary);
+        }
+        .progress-bar-outer {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-bar-inner {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--gradient-1);
+        }
+        .progress-bar-inner.gold    { background: var(--gradient-3); }
+        .progress-bar-inner.green   { background: var(--gradient-4); }
+        .progress-bar-inner.red     { background: linear-gradient(135deg, #ef4444, #f97316); }
+        .progress-bar-inner.purple  { background: var(--gradient-5); }
+
         .grid-2col {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 28px;
-            margin-bottom: 28px;
-        }
-        @media (max-width: 900px) {
-            .grid-2col { grid-template-columns: 1fr; }
-        }
-        .card {
-            background: white;
-            border-radius: 28px;
-            padding: 1.6rem 1.8rem;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
-        }
-        .card h2 {
-            margin-top: 0;
-            margin-bottom: 1.2rem;
-            font-size: 1.4rem;
-            border-left: 4px solid #2c7da0;
-            padding-left: 14px;
-        }
-        .input-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 14px;
-        }
-        .input-row label {
-            width: 210px;
-            font-weight: 500;
-            color: #2b5e6e;
-        }
-        .input-row input {
-            flex: 1;
-            min-width: 130px;
-        }
-        .calls-table-container {
-            overflow-x: auto;
-            margin: 20px 0;
-        }
-        .calls-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.8rem;
-        }
-        .calls-table th, .calls-table td {
-            padding: 10px 6px;
-            border-bottom: 1px solid #e2edf2;
-            text-align: left;
-        }
-        .calls-table input, .calls-table select {
-            width: 100%;
-            padding: 6px 8px;
-            font-size: 0.75rem;
-        }
-        .metric-panel {
-            background: #fbfdff;
-            border-radius: 20px;
-            padding: 10px 0;
-        }
-        .metric-item {
-            background: #f9fafc;
-            border-radius: 20px;
-            padding: 16px 20px;
-            margin-bottom: 20px;
-            transition: 0.1s;
-        }
-        .metric-header {
-            display: flex;
-            justify-content: space-between;
-            font-weight: 700;
-            color: #1a4a5c;
-        }
-        .metric-value {
-            font-size: 2rem;
-            font-weight: 800;
-            display: inline-flex;
-            align-items: baseline;
-            gap: 12px;
-            margin-top: 8px;
-        }
-        .trend-icon {
-            font-size: 1.4rem;
-        }
-        .color-green { color: #1f8a4c; }
-        .color-yellow { color: #e68a2e; }
-        .color-red { color: #d9534f; }
-        .history-section {
-            background: white;
-            border-radius: 28px;
-            padding: 1.4rem 1.6rem;
-            margin-bottom: 24px;
-        }
-        .history-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.8rem;
-            overflow-x: auto;
-            display: block;
-        }
-        .history-table th, .history-table td {
-            padding: 10px 6px;
-            border-bottom: 1px solid #e2edf2;
-            text-align: left;
-        }
-        .summary-flex {
-            display: flex;
-            flex-wrap: wrap;
             gap: 16px;
-            margin-top: 20px;
         }
-        .summary-box {
-            background: #f1f6f9;
-            border-radius: 20px;
-            padding: 12px 20px;
-            flex: 1;
-            min-width: 140px;
+        .grid-3col {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
         }
-        .copy-note {
-            background: #f8f9fc;
-            border-radius: 20px;
-            padding: 12px 16px;
-            margin-top: 20px;
-            font-family: monospace;
-            font-size: 0.8rem;
-            white-space: pre-wrap;
-            border-left: 3px solid #2c7da0;
+        .grid-main-sidebar {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 16px;
+            align-items: start;
         }
-        .footer-note {
+        @media (max-width: 1100px) {
+            .grid-main-sidebar { grid-template-columns: 1fr; }
+            .grid-2col, .grid-3col { grid-template-columns: 1fr; }
+            .stat-cards-row { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .stat-cards-row { grid-template-columns: 1fr; }
+            .navbar { padding: 8px 10px; }
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: var(--radius-sm);
+        }
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+        }
+        table.data-table th {
+            background: var(--bg-card-alt);
+            color: var(--text-muted);
+            padding: 8px 10px;
             text-align: center;
-            font-size: 0.7rem;
-            color: #6f8f9c;
-            margin-top: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            border: 1px solid var(--border-subtle);
+            white-space: nowrap;
         }
-        hr {
-            margin: 20px 0;
+        table.data-table td {
+            border: 1px solid var(--border-subtle);
+            padding: 5px 8px;
+            text-align: center;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            transition: background var(--transition-fast);
         }
-        button:active { transform: scale(0.97); }
-        .btn-add-call {
-            margin-top: 12px;
-            width: auto;
+        table.data-table tr:hover td {
+            background: var(--bg-card-alt);
+        }
+        table.data-table input[type="date"],
+        table.data-table input[type="number"],
+        table.data-table input[type="text"] {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            padding: 5px 7px;
+            width: 100%;
+            border-radius: 6px;
+            outline: none;
+            transition: all var(--transition-fast);
+            text-align: center;
+        }
+        table.data-table input:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(79, 143, 255, 0.12);
+            background: #1e2845;
+        }
+        .row-highlight td {
+            background: rgba(79, 143, 255, 0.06) !important;
+            font-weight: 700;
+        }
+        .row-gold td {
+            background: rgba(240, 180, 41, 0.08) !important;
+            color: var(--accent-gold);
+            font-weight: 700;
+        }
+        .row-summary td {
+            background: var(--bg-card-alt) !important;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+        .badge-green  { background: rgba(34, 197, 94, 0.15); color: #22c55e; }
+        .badge-yellow { background: rgba(240, 180, 41, 0.15); color: #f0b429; }
+        .badge-red    { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+        .badge-blue   { background: rgba(79, 143, 255, 0.15); color: #4f8fff; }
+
+        .week-block {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            margin-bottom: 10px;
+            transition: all var(--transition-smooth);
+        }
+        .week-block:hover {
+            box-shadow: var(--shadow-md);
+        }
+        .week-header-bar {
+            background: var(--bg-card-alt);
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+            border-bottom: 1px solid var(--border-subtle);
+            transition: background var(--transition-fast);
+        }
+        .week-header-bar:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+        .week-header-title {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: var(--text-primary);
+        }
+        .week-header-badge {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--accent-blue);
+            background: rgba(79, 143, 255, 0.1);
+            padding: 3px 10px;
+            border-radius: 10px;
+        }
+        .week-collapse-icon {
+            font-size: 16px;
+            color: var(--text-muted);
+            transition: transform var(--transition-smooth);
+        }
+        .week-content {
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            max-height: 4000px;
+        }
+        .week-content.collapsed {
+            max-height: 0;
+        }
+        .add-row-btn {
+            background: transparent;
+            border: 1px dashed var(--border-card);
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 600;
+            padding: 6px 14px;
+            cursor: pointer;
+            width: 100%;
+            text-align: left;
+            transition: all var(--transition-fast);
+            letter-spacing: 0.04em;
+        }
+        .add-row-btn:hover {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            background: rgba(79, 143, 255, 0.04);
+        }
+        .row-del-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: #555;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 3px 7px;
+            border-radius: 4px;
+            transition: all var(--transition-fast);
+        }
+        .row-del-btn:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: var(--accent-red);
+            color: var(--accent-red);
+        }
+
+        .aht-time-input {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 5px 10px;
+            width: 130px;
+            border-radius: 6px;
+            outline: none;
+            text-align: center;
+            transition: all var(--transition-fast);
+            letter-spacing: 0.04em;
+        }
+        .aht-time-input:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(79, 143, 255, 0.15);
+        }
+        .aht-time-input.invalid {
+            border-color: var(--accent-red);
+        }
+        .aht-result-display {
+            font-family: var(--font-mono);
+            font-size: 42px;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            text-align: center;
+            line-height: 1;
+            transition: color 0.4s;
+        }
+        .aht-perf-tag {
+            display: inline-block;
+            padding: 5px 18px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            transition: all 0.3s;
+        }
+        .aht-perf-good {
+            background: rgba(34, 197, 94, 0.15);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+        .aht-perf-avg {
+            background: rgba(240, 180, 41, 0.15);
+            color: #f0b429;
+            border: 1px solid rgba(240, 180, 41, 0.3);
+        }
+        .aht-perf-high {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .toast {
+            pointer-events: auto;
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 10px 18px;
+            border-radius: 10px;
+            color: #fff;
+            letter-spacing: 0.02em;
+            box-shadow: var(--shadow-lg);
+            animation: toastIn 0.35s ease, toastOut 0.4s ease 3s forwards;
+            max-width: 440px;
+            backdrop-filter: blur(12px);
+        }
+        .toast-success { background: rgba(34, 197, 94, 0.85); }
+        .toast-error   { background: rgba(239, 68, 68, 0.85); }
+        .toast-info    { background: rgba(79, 143, 255, 0.85); }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(40px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes toastOut {
+            from { opacity: 1; transform: translateX(0); }
+            to   { opacity: 0; transform: translateX(40px); }
+        }
+
+        .monthly-hero {
+            background: var(--gradient-dark);
+            border-radius: var(--radius-xl);
+            padding: 20px 24px;
+            border: 1px solid var(--border-card);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+        .monthly-hero::after {
+            content: '';
+            position: absolute;
+            top: -60px;
+            right: -40px;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            opacity: 0.06;
+            pointer-events: none;
+        }
+        .monthly-hero-title {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            position: relative;
+            z-index: 1;
+        }
+        .monthly-hero-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-top: 2px;
+            position: relative;
+            z-index: 1;
+        }
+
+        @media print {
+            .navbar, .btn, .toast-container, .add-row-btn, .row-del-btn { display: none !important; }
+            body { background: #fff; color: #000; }
+            .glass-card { border: 1px solid #ccc; box-shadow: none; }
+        }
+
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to   { opacity: 1; transform: none; }
+        }
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-green);
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
+            50%      { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
         }
     </style>
 </head>
 <body>
-<div class="container">
-    <!-- toolbar -->
-    <div class="toolbar">
-        <div class="date-agent">
-            <div><label>📅 Date:</label> <input type="date" id="recordDate" style="width:140px;"></div>
-            <div><label>👤 Agent:</label> <input type="text" id="agentName" placeholder="Agent name" value="Andrea"></div>
-            <div><label>🏢 Team:</label> <select id="teamName"><option>Support</option><option>Sales</option><option>Tech</option><option>Billing</option></select></div>
-        </div>
-        <div class="actions">
-            <button id="saveBtn">💾 Save Record</button>
-            <button id="loadDateBtn" class="secondary">📂 Load selected date</button>
-            <button id="carryOverBtn" class="secondary">🔄 Carry over from previous day</button>
-            <button id="resetFormBtn" class="secondary">🗑️ Reset form</button>
-        </div>
-        <span id="saveStatus" class="status-badge">✓ Ready</span>
-    </div>
-
-    <!-- main grid -->
-    <div class="grid-2col">
-        <!-- left: inputs + call entries -->
-        <div class="card">
-            <h2>📝 Call Details & Schedule</h2>
-            <div class="input-row"><label>⏱️ Time Adhered (minutes)</label><input type="number" id="timeAdhered" value="432" step="1"></div>
-            <div class="input-row"><label>📅 Total Scheduled Time (min)</label><input type="number" id="totalScheduled" value="480" step="1"></div>
-            <div class="input-row"><label>🎯 AHT Target (seconds)</label><input type="number" id="ahtTarget" value="300" step="1"></div>
-            
-            <h3 style="margin-top:24px;">📞 Call Entries <span style="font-size:0.7rem;">(unlimited)</span></h3>
-            <div class="calls-table-container">
-                <table class="calls-table" id="callsTable">
-                    <thead>
-                        <tr>
-                            <th>Duration (min)</th><th>Hold (min)</th><th>ACW (min)</th><th>Knowledge (1-5)</th><th>Courtesy (1-5)</th><th>STR Score (1-5)</th><th>Transfer to Survey?</th><th></th>
-                        </tr>
-                    </thead>
-                    <tbody id="callsTbody"></tbody>
-                </table>
+    <div class="app-shell">
+        <nav class="navbar">
+            <div class="navbar-brand"><span class="brand-icon">📊</span> QA Analytics</div>
+            <div class="navbar-tabs" id="navbar-tabs">
+                <button class="nav-tab active" data-tab="scorecard">📋 Scorecard</button>
+                <button class="nav-tab" data-tab="aht">⏱ AHT Calc</button>
+                <button class="nav-tab" data-tab="monthly">📈 Monthly</button>
+                <button class="nav-tab" data-tab="kpi">🎯 KPI Monitor</button>
             </div>
-            <button id="addCallBtn" class="secondary btn-add-call">+ Add Call</button>
-        </div>
+            <div class="navbar-actions">
+                <button class="btn btn-icon" id="theme-btn" onclick="cycleTheme()" title="Cycle theme">🌙</button>
+                <button class="btn btn-outline-red" onclick="resetAll()">🔄 Reset</button>
+                <button class="btn" onclick="triggerImportCSV()">📥 Import</button>
+                <button class="btn btn-accent" onclick="exportCSV()">📤 Export</button>
+                <button class="btn" onclick="window.print()">🖨️ Print</button>
+            </div>
+        </nav>
 
-        <!-- right: live metrics + trends -->
-        <div class="card">
-            <h2>📊 Realtime Metrics <span style="font-size:0.8rem;">(vs last saved)</span></h2>
-            <div class="metric-panel">
-                <div class="metric-item">
-                    <div class="metric-header">📊 Survey Take Rate (STR) <span>target ≥25%</span></div>
-                    <div><span id="strValue" class="metric-value">--</span> <span id="strTrend" class="trend-icon">→</span> <span id="strDelta" style="font-size:0.75rem;"></span></div>
+        <div class="toast-container" id="toast-container"></div>
+        <input type="file" id="importCsvInput" accept=".csv" hidden onchange="handleCSVImport(event)" />
+
+        <div class="main-content">
+            <!-- Scorecard Tab -->
+            <div id="tab-scorecard" class="tab-page active">
+                <div class="stat-cards-row" id="scorecard-stat-cards"></div>
+                <div class="grid-main-sidebar">
+                    <div id="weeks-container"></div>
+                    <div id="kpi-sidebar"></div>
                 </div>
-                <div class="metric-item">
-                    <div class="metric-header">📅 Schedule Conformance <span>target ≥95%</span></div>
-                    <div><span id="schedValue" class="metric-value">--</span> <span id="schedTrend" class="trend-icon">→</span> <span id="schedDelta"></span></div>
+                <div class="glass-card" style="margin-top:14px;" id="summary-card-bottom"></div>
+            </div>
+
+            <!-- AHT Calculator Tab -->
+            <div id="tab-aht" class="tab-page">
+                <div class="stat-cards-row" id="aht-stat-cards"></div>
+                <div class="grid-2col" style="align-items:start;">
+                    <div class="glass-card">
+                        <div class="glass-card-header">
+                            <span class="glass-card-title">📞 Call Entries — <span id="aht-week-label">Week 1</span></span>
+                            <span class="badge badge-blue" id="aht-badge">0 calls</span>
+                        </div>
+                        <div class="glass-card-body no-padding">
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead><tr><th>#</th><th>Talk Time</th><th>Seconds</th><th style="width:44px">Del</th></tr></thead>
+                                    <tbody id="aht-tbody"></tbody>
+                                </table>
+                            </div>
+                            <button class="add-row-btn" onclick="ahtAddRow()" style="border-radius:0 0 var(--radius-md) var(--radius-md);">+ Add Call</button>
+                        </div>
+                        <div style="padding:12px 18px;display:flex;gap:8px;flex-wrap:wrap;">
+                            <select id="aht-week-select" onchange="ahtSwitchWeek()" style="background:var(--bg-input);border:1px solid var(--border-card);color:var(--text-primary);font-family:var(--font-mono);font-size:12px;padding:6px 12px;border-radius:8px;outline:none;cursor:pointer;">
+                                <option value="0">Week 1</option>
+                                <option value="1">Week 2</option>
+                                <option value="2">Week 3</option>
+                                <option value="3">Week 4</option>
+                                <option value="4">Week 5</option>
+                            </select>
+                            <button class="btn btn-outline-red" onclick="ahtResetWeek()">🗑 Reset Week</button>
+                            <button class="btn btn-accent" onclick="ahtExportCSV()">📥 Export CSV</button>
+                        </div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:14px;">
+                        <div class="glass-card" id="aht-summary-card"></div>
+                        <div class="glass-card">
+                            <div class="glass-card-header"><span class="glass-card-title">⚙ Thresholds (seconds)</span></div>
+                            <div class="glass-card-body">
+                                <div style="display:flex;flex-direction:column;gap:8px;">
+                                    <div style="display:flex;align-items:center;gap:8px;"><span style="width:10px;height:10px;border-radius:50%;background:#22c55e;"></span><span style="font-size:11px;color:var(--text-secondary);flex:1;">Good (≤)</span><input type="number" id="thresh-good" value="240" min="0" oninput="ahtRecalc()" style="width:60px;background:var(--bg-input);border:1px solid var(--border-subtle);color:var(--text-primary);padding:4px 8px;border-radius:6px;text-align:center;font-family:var(--font-mono);font-size:11px;"></div>
+                                    <div style="display:flex;align-items:center;gap:8px;"><span style="width:10px;height:10px;border-radius:50%;background:#f0b429;"></span><span style="font-size:11px;color:var(--text-secondary);flex:1;">Average (≤)</span><input type="number" id="thresh-avg" value="360" min="0" oninput="ahtRecalc()" style="width:60px;background:var(--bg-input);border:1px solid var(--border-subtle);color:var(--text-primary);padding:4px 8px;border-radius:6px;text-align:center;font-family:var(--font-mono);font-size:11px;"></div>
+                                    <div style="display:flex;align-items:center;gap:8px;"><span style="width:10px;height:10px;border-radius:50%;background:#ef4444;"></span><span style="font-size:11px;color:var(--text-secondary);flex:1;">High (>avg)</span><span style="font-size:10px;color:var(--text-muted);">auto</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="metric-item">
-                    <div class="metric-header">⏱️ Average Handle Time <span id="ahtTargetLabel">target ≤ --s</span></div>
-                    <div><span id="ahtDisplay" class="metric-value">--:--</span> <span id="ahtTrend" class="trend-icon">→</span> <span id="ahtDelta"></span></div>
-                    <div style="font-size:0.7rem;" id="ahtSecHint"></div>
-                </div>
-                <div class="metric-item">
-                    <div class="metric-header">⭐ CSAT (3‑category) <span>target ≥85%</span></div>
-                    <div><span id="csatValue" class="metric-value">--</span> <span id="csatTrend" class="trend-icon">→</span> <span id="csatDelta"></span></div>
+                <div class="glass-card" style="margin-top:16px;">
+                    <div class="glass-card-header"><span class="glass-card-title">📈 Weekly AHT Trend</span></div>
+                    <div class="glass-card-body"><canvas id="aht-trend-chart" height="160"></canvas></div>
                 </div>
             </div>
-            <div class="footer-note" style="margin-top:8px;">↑ improvement ↓ decline → unchanged (compared to saved version)</div>
-        </div>
-    </div>
 
-    <!-- history, compare, summaries, copy-friendly note -->
-    <div class="history-section">
-        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
-            <h2 style="margin:0;">📆 Historical records</h2>
-            <div style="display:flex; gap:8px;">
-                <button id="weeklySummaryBtn" class="secondary small">📅 Weekly Summary</button>
-                <button id="monthlySummaryBtn" class="secondary small">📆 Monthly Summary</button>
-                <div style="display:flex; gap:6px; align-items:center;">
-                    <span>Compare with:</span>
-                    <input type="date" id="compareDatePicker">
-                    <button id="compareBtn" class="secondary small">Compare</button>
+            <!-- Monthly Tab -->
+            <div id="tab-monthly" class="tab-page">
+                <div class="monthly-hero">
+                    <div class="monthly-hero-title">📆 Monthly Performance Overview</div>
+                    <div class="monthly-hero-sub">All Weeks Combined — Auto-Calculated</div>
+                </div>
+                <div class="stat-cards-row" id="monthly-stat-cards"></div>
+                <div class="grid-2col" style="align-items:start;">
+                    <div class="glass-card">
+                        <div class="glass-card-header"><span class="glass-card-title">📊 Weekly Comparison</span></div>
+                        <div class="glass-card-body"><canvas id="monthly-bar-chart" height="200"></canvas></div>
+                    </div>
+                    <div class="glass-card">
+                        <div class="glass-card-header"><span class="glass-card-title">🎯 KPI Achievement</span></div>
+                        <div class="glass-card-body" id="monthly-kpi-body"></div>
+                    </div>
+                </div>
+                <div class="glass-card" style="margin-top:16px;">
+                    <div class="glass-card-header"><span class="glass-card-title">📋 Weekly Breakdown Table</span></div>
+                    <div class="glass-card-body no-padding">
+                        <div class="table-wrap">
+                            <table class="data-table" id="monthly-breakdown-table"></table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Monitor Tab -->
+            <div id="tab-kpi" class="tab-page">
+                <div class="monthly-hero">
+                    <div class="monthly-hero-title">🎯 KPI Monitoring Dashboard</div>
+                    <div class="monthly-hero-sub">Real-time Target Tracking & Performance Indicators</div>
+                </div>
+                <div class="stat-cards-row" id="kpi-stat-cards"></div>
+                <div class="grid-2col" style="align-items:start;">
+                    <div class="glass-card">
+                        <div class="glass-card-header"><span class="glass-card-title">📈 KPI Progress Bars</span></div>
+                        <div class="glass-card-body" id="kpi-progress-body"></div>
+                    </div>
+                    <div class="glass-card">
+                        <div class="glass-card-header"><span class="glass-card-title">🏆 Performance Ranking</span></div>
+                        <div class="glass-card-body" id="kpi-ranking-body"></div>
+                    </div>
+                </div>
+                <div class="glass-card" style="margin-top:16px;">
+                    <div class="glass-card-header"><span class="glass-card-title">📊 KPI Trend Chart</span></div>
+                    <div class="glass-card-body"><canvas id="kpi-trend-chart" height="180"></canvas></div>
                 </div>
             </div>
         </div>
-        <div style="overflow-x: auto;">
-            <table class="history-table">
-                <thead>
-                    <tr><th>Date</th><th>Agent</th><th>Team</th><th>STR %</th><th>Conformance %</th><th>AHT (mm:ss)</th><th>CSAT %</th><th>Last updated</th><th>Action</th></tr>
-                </thead>
-                <tbody id="historyTableBody"><tr><td colspan="9">Loading...</td></tr></tbody>
-            </table>
-        </div>
-        <div id="summaryArea" style="margin-top: 20px;"></div>
-        <div id="compareResult" style="margin-top: 15px; background:#f4f9fe; border-radius: 20px; padding: 12px; font-size:0.85rem;"></div>
-        
-        <!-- Copy-friendly note -->
-        <div class="copy-note" id="copyNote">
-            <strong>📋 Copy-Friendly Note (click to select)</strong><br>
-            <span id="noteContent"></span>
-        </div>
-        <button id="copyNoteBtn" class="secondary small" style="margin-top:8px;">📋 Copy Note to Clipboard</button>
     </div>
-    <div class="footer-note">
-        ✅ All data stored in browser. Add unlimited calls, edit any field – metrics update instantly. Save by date, load previous records, carry over unfinished entries.
-    </div>
-</div>
 
-<script>
-    // ----- Storage key -----
-    const STORAGE_KEY = "contact_center_metrics_unlimited";
+    <script>
+        (function() {
+            // ---------- STATE ----------
+            const NUM_WEEKS = 5;
+            const NUM_AHT_WEEKS = 5;   // Week 5 added
+            let weekData = Array.from({ length: NUM_WEEKS }, () => [
+                { date: '', k: '', c: '', calls: '' },
+                { date: '', k: '', c: '', calls: '' },
+                { date: '', k: '', c: '', calls: '' },
+            ]);
+            let weekCollapsed = Array(NUM_WEEKS).fill(false);
+            let ahtWeeks = Array.from({ length: NUM_AHT_WEEKS }, () => []);
+            let ahtCurrentWeek = 0;
+            let ahtChart = null;
+            let monthlyBarChart = null;
+            let kpiTrendChart = null;
+            let currentTab = 'scorecard';
 
-    // ----- Global calls array -----
-    let calls = [];  // each element: { duration, hold, acw, knowledge, courtesy, strScore, tts }
+            const $ = (id) => document.getElementById(id);
+            const safeAvg = arr => { const v = arr.map(x => parseFloat(x)).filter(x => !isNaN(x) && x > 0); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : 0; };
+            const safeSum = arr => arr.map(x => parseFloat(x) || 0).reduce((a,b)=>a+b,0);
 
-    // ----- Helper: load all records -----
-    function getAllRecords() {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return [];
-        try { return JSON.parse(raw); } catch(e) { return []; }
-    }
-    function saveAllRecords(records) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-    }
-    function getRecordByDate(dateStr) {
-        const records = getAllRecords();
-        return records.find(r => r.date === dateStr) || null;
-    }
-
-    // ----- Metric calculations from current calls and schedule -----
-    function computeTotals() {
-        let totalCalls = calls.length;
-        let totalTalk = 0, totalHold = 0, totalACW = 0;
-        let totalKnowledge = 0, totalCourtesy = 0, totalSTRScore = 0;
-        let ttsCount = 0;
-        for (let c of calls) {
-            totalTalk += c.duration || 0;
-            totalHold += c.hold || 0;
-            totalACW += c.acw || 0;
-            totalKnowledge += c.knowledge || 0;
-            totalCourtesy += c.courtesy || 0;
-            totalSTRScore += c.strScore || 0;
-            if (c.tts) ttsCount++;
-        }
-        return { totalCalls, totalTalk, totalHold, totalACW, totalKnowledge, totalCourtesy, totalSTRScore, ttsCount };
-    }
-
-    function computeSTR() {
-        const { totalCalls, ttsCount } = computeTotals();
-        if (totalCalls > 0) return (ttsCount / totalCalls) * 100;
-        return null;
-    }
-    function computeSched() {
-        const adhered = parseFloat(document.getElementById('timeAdhered').value) || 0;
-        const scheduled = parseFloat(document.getElementById('totalScheduled').value) || 0;
-        if (scheduled > 0) return (adhered / scheduled) * 100;
-        return null;
-    }
-    function computeAHTMinutes() {
-        const { totalCalls, totalTalk, totalHold, totalACW } = computeTotals();
-        if (totalCalls > 0) return (totalTalk + totalHold + totalACW) / totalCalls;
-        return null;
-    }
-    function computeCSAT() {
-        const { totalCalls, totalKnowledge, totalCourtesy, totalSTRScore } = computeTotals();
-        if (totalCalls > 0) {
-            const totalScore = totalKnowledge + totalCourtesy + totalSTRScore;
-            const maxPossible = totalCalls * 15;
-            return (totalScore / maxPossible) * 100;
-        }
-        return null;
-    }
-    function formatAHT(minutes) {
-        if (minutes === null || isNaN(minutes)) return 'N/A';
-        const totalSecs = minutes * 60;
-        const mins = Math.floor(totalSecs / 60);
-        const secs = Math.floor(totalSecs % 60);
-        return `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
-    }
-
-    // Color helpers
-    function getColorClass(value, type, ahtTargetSec = null) {
-        if (value === null) return '';
-        if (type === 'str') return value >= 25 ? 'color-green' : (value >= 15 ? 'color-yellow' : 'color-red');
-        if (type === 'sched') return value >= 95 ? 'color-green' : (value >= 85 ? 'color-yellow' : 'color-red');
-        if (type === 'csat') return value >= 85 ? 'color-green' : (value >= 70 ? 'color-yellow' : 'color-red');
-        if (type === 'aht' && ahtTargetSec) {
-            const ahtSec = value * 60;
-            return ahtSec <= ahtTargetSec ? 'color-green' : (ahtSec <= ahtTargetSec * 1.2 ? 'color-yellow' : 'color-red');
-        }
-        return '';
-    }
-
-    // Get saved metrics for current date (trend comparison)
-    function getSavedMetricsForCurrentDate() {
-        const currentDate = document.getElementById('recordDate').value;
-        if (!currentDate) return null;
-        const record = getRecordByDate(currentDate);
-        if (!record) return null;
-        // For saved metrics, we need to compute based on stored calls array and schedule
-        const savedCalls = record.calls || [];
-        let totalCalls = savedCalls.length;
-        let ttsCount = savedCalls.filter(c => c.tts).length;
-        let str = totalCalls > 0 ? (ttsCount / totalCalls) * 100 : null;
-        let sched = (record.timeAdhered && record.totalScheduled) ? (record.timeAdhered / record.totalScheduled) * 100 : null;
-        let totalTalk = 0, totalHold = 0, totalACW = 0, totalKnowledge = 0, totalCourtesy = 0, totalSTRScore = 0;
-        for (let c of savedCalls) {
-            totalTalk += c.duration || 0;
-            totalHold += c.hold || 0;
-            totalACW += c.acw || 0;
-            totalKnowledge += c.knowledge || 0;
-            totalCourtesy += c.courtesy || 0;
-            totalSTRScore += c.strScore || 0;
-        }
-        let ahtMin = totalCalls > 0 ? (totalTalk + totalHold + totalACW) / totalCalls : null;
-        let csat = totalCalls > 0 ? ((totalKnowledge + totalCourtesy + totalSTRScore) / (totalCalls * 15)) * 100 : null;
-        return { str, sched, ahtMin, csat };
-    }
-
-    // Update all metrics display, colors, trends, and copy note
-    function updateAllMetrics() {
-        const strCurr = computeSTR();
-        const schedCurr = computeSched();
-        const ahtMinCurr = computeAHTMinutes();
-        const csatCurr = computeCSAT();
-        const ahtTargetSec = parseFloat(document.getElementById('ahtTarget').value) || 300;
-        document.getElementById('ahtTargetLabel').innerHTML = `target ≤ ${ahtTargetSec}s`;
-
-        const saved = getSavedMetricsForCurrentDate();
-
-        // STR
-        const strSpan = document.getElementById('strValue');
-        if (strCurr !== null) {
-            strSpan.innerHTML = strCurr.toFixed(2) + '%';
-            strSpan.className = `metric-value ${getColorClass(strCurr, 'str')}`;
-        } else { strSpan.innerHTML = 'N/A'; strSpan.className = 'metric-value'; }
-
-        // Schedule
-        const schedSpan = document.getElementById('schedValue');
-        if (schedCurr !== null) {
-            schedSpan.innerHTML = schedCurr.toFixed(2) + '%';
-            schedSpan.className = `metric-value ${getColorClass(schedCurr, 'sched')}`;
-        } else { schedSpan.innerHTML = 'N/A'; schedSpan.className = 'metric-value'; }
-
-        // AHT
-        const ahtSpan = document.getElementById('ahtDisplay');
-        const ahtHint = document.getElementById('ahtSecHint');
-        if (ahtMinCurr !== null) {
-            ahtSpan.innerHTML = formatAHT(ahtMinCurr);
-            ahtSpan.className = `metric-value ${getColorClass(ahtMinCurr, 'aht', ahtTargetSec)}`;
-            ahtHint.innerHTML = `⏱️ ${(ahtMinCurr * 60).toFixed(1)} seconds avg`;
-        } else {
-            ahtSpan.innerHTML = 'N/A';
-            ahtSpan.className = 'metric-value';
-            ahtHint.innerHTML = '⏱️ No calls → AHT unavailable';
-        }
-
-        // CSAT
-        const csatSpan = document.getElementById('csatValue');
-        if (csatCurr !== null) {
-            csatSpan.innerHTML = csatCurr.toFixed(2) + '%';
-            csatSpan.className = `metric-value ${getColorClass(csatCurr, 'csat')}`;
-        } else { csatSpan.innerHTML = 'N/A'; csatSpan.className = 'metric-value'; }
-
-        // Trend arrows & deltas
-        function deltaStr(curr, savedVal, isAHT = false) {
-            if (curr === null || savedVal === null) return '';
-            const diff = curr - savedVal;
-            if (Math.abs(diff) < 0.01) return '';
-            const sign = diff > 0 ? '+' : '';
-            if (isAHT) return ` (${diff > 0 ? '+' : ''}${diff.toFixed(1)} min)`;
-            return ` (${sign}${diff.toFixed(1)}${isAHT ? 'min' : '%'})`;
-        }
-
-        if (saved && strCurr !== null && saved.str !== null) {
-            const diff = strCurr - saved.str;
-            const arrow = diff > 0 ? '↑' : (diff < 0 ? '↓' : '→');
-            document.getElementById('strTrend').innerHTML = arrow;
-            document.getElementById('strDelta').innerHTML = deltaStr(strCurr, saved.str);
-        } else { document.getElementById('strTrend').innerHTML = '→'; document.getElementById('strDelta').innerHTML = ''; }
-
-        if (saved && schedCurr !== null && saved.sched !== null) {
-            const diff = schedCurr - saved.sched;
-            const arrow = diff > 0 ? '↑' : (diff < 0 ? '↓' : '→');
-            document.getElementById('schedTrend').innerHTML = arrow;
-            document.getElementById('schedDelta').innerHTML = deltaStr(schedCurr, saved.sched);
-        } else { document.getElementById('schedTrend').innerHTML = '→'; document.getElementById('schedDelta').innerHTML = ''; }
-
-        if (saved && ahtMinCurr !== null && saved.ahtMin !== null) {
-            const diff = ahtMinCurr - saved.ahtMin;
-            const arrow = diff < 0 ? '↑' : (diff > 0 ? '↓' : '→');
-            document.getElementById('ahtTrend').innerHTML = arrow;
-            document.getElementById('ahtDelta').innerHTML = deltaStr(ahtMinCurr, saved.ahtMin, true);
-        } else { document.getElementById('ahtTrend').innerHTML = '→'; document.getElementById('ahtDelta').innerHTML = ''; }
-
-        if (saved && csatCurr !== null && saved.csat !== null) {
-            const diff = csatCurr - saved.csat;
-            const arrow = diff > 0 ? '↑' : (diff < 0 ? '↓' : '→');
-            document.getElementById('csatTrend').innerHTML = arrow;
-            document.getElementById('csatDelta').innerHTML = deltaStr(csatCurr, saved.csat);
-        } else { document.getElementById('csatTrend').innerHTML = '→'; document.getElementById('csatDelta').innerHTML = ''; }
-
-        // Update copy-friendly note
-        updateCopyNote();
-    }
-
-    // Generate copy note from current data
-    function updateCopyNote() {
-        const date = document.getElementById('recordDate').value;
-        const agent = document.getElementById('agentName').value.trim() || "Unknown";
-        const { totalCalls } = computeTotals();
-        const ahtMin = computeAHTMinutes();
-        const knowledgeAvg = totalCalls > 0 ? (computeTotals().totalKnowledge / totalCalls).toFixed(2) : '0';
-        const courtesyAvg = totalCalls > 0 ? (computeTotals().totalCourtesy / totalCalls).toFixed(2) : '0';
-        const str = computeSTR();
-        const tts = str !== null ? str.toFixed(2) + '%' : 'N/A';
-        const sched = computeSched();
-        let note = `${agent} - ${date}\n`;
-        note += `Number of Calls: ${totalCalls}\n`;
-        note += `AHT: ${ahtMin !== null ? formatAHT(ahtMin) : 'N/A'}\n`;
-        note += `Knowledge Score Average: ${knowledgeAvg}\n`;
-        note += `Courtesy Score Average: ${courtesyAvg}\n`;
-        note += `STR: ${str !== null ? str.toFixed(2)+'%' : 'N/A'}\n`;
-        note += `TTS (Transfer to Survey): ${tts}\n`;
-        note += `Conformance: ${sched !== null ? sched.toFixed(2)+'%' : 'N/A'}\n`;
-        note += `Adherence: ${sched !== null ? sched.toFixed(2)+'%' : 'N/A'}`;
-        document.getElementById('noteContent').innerText = note;
-    }
-
-    // ----- Render call rows from array, attach events -----
-    function renderCallRows() {
-        const tbody = document.getElementById('callsTbody');
-        tbody.innerHTML = '';
-        for (let i = 0; i < calls.length; i++) {
-            const call = calls[i];
-            const row = tbody.insertRow();
-            row.insertCell(0).innerHTML = `<input type="number" step="0.01" value="${call.duration}" class="call-duration" data-index="${i}">`;
-            row.insertCell(1).innerHTML = `<input type="number" step="0.01" value="${call.hold}" class="call-hold" data-index="${i}">`;
-            row.insertCell(2).innerHTML = `<input type="number" step="0.01" value="${call.acw}" class="call-acw" data-index="${i}">`;
-            row.insertCell(3).innerHTML = `<input type="number" step="0.01" min="1" max="5" value="${call.knowledge}" class="call-knowledge" data-index="${i}">`;
-            row.insertCell(4).innerHTML = `<input type="number" step="0.01" min="1" max="5" value="${call.courtesy}" class="call-courtesy" data-index="${i}">`;
-            row.insertCell(5).innerHTML = `<input type="number" step="0.01" min="1" max="5" value="${call.strScore}" class="call-strScore" data-index="${i}">`;
-            row.insertCell(6).innerHTML = `<select class="call-tts" data-index="${i}"><option value="false">No</option><option value="true" ${call.tts ? 'selected' : ''}>Yes</option></select>`;
-            const delBtn = document.createElement('button');
-            delBtn.textContent = '✖';
-            delBtn.className = 'secondary small';
-            delBtn.style.padding = '2px 8px';
-            delBtn.onclick = (function(idx) { return () => removeCall(idx); })(i);
-            row.insertCell(7).appendChild(delBtn);
-        }
-        // Attach event listeners to all inputs
-        document.querySelectorAll('.call-duration').forEach(inp => inp.addEventListener('input', (e) => updateCallField(e, 'duration')));
-        document.querySelectorAll('.call-hold').forEach(inp => inp.addEventListener('input', (e) => updateCallField(e, 'hold')));
-        document.querySelectorAll('.call-acw').forEach(inp => inp.addEventListener('input', (e) => updateCallField(e, 'acw')));
-        document.querySelectorAll('.call-knowledge').forEach(inp => inp.addEventListener('input', (e) => updateCallField(e, 'knowledge')));
-        document.querySelectorAll('.call-courtesy').forEach(inp => inp.addEventListener('input', (e) => updateCallField(e, 'courtesy')));
-        document.querySelectorAll('.call-strScore').forEach(inp => inp.addEventListener('input', (e) => updateCallField(e, 'strScore')));
-        document.querySelectorAll('.call-tts').forEach(sel => sel.addEventListener('change', (e) => updateCallField(e, 'tts')));
-    }
-
-    function updateCallField(event, field) {
-        const index = parseInt(event.target.getAttribute('data-index'));
-        if (isNaN(index)) return;
-        let value = event.target.value;
-        if (field === 'tts') value = value === 'true';
-        else if (field !== 'tts') value = parseFloat(value) || 0;
-        calls[index][field] = value;
-        updateAllMetrics();
-    }
-
-    function addCall() {
-        calls.push({
-            duration: 0, hold: 0, acw: 0,
-            knowledge: 5, courtesy: 5, strScore: 5,
-            tts: false
-        });
-        renderCallRows();
-        updateAllMetrics();
-    }
-
-    function removeCall(index) {
-        calls.splice(index, 1);
-        renderCallRows();
-        updateAllMetrics();
-    }
-
-    // ----- Save current record -----
-    function saveCurrentRecord() {
-        const date = document.getElementById('recordDate').value;
-        if (!date) { alert("Please select a date."); return false; }
-        const agent = document.getElementById('agentName').value.trim() || "Unknown";
-        const team = document.getElementById('teamName').value;
-        const timeAdhered = parseFloat(document.getElementById('timeAdhered').value) || 0;
-        const totalScheduled = parseFloat(document.getElementById('totalScheduled').value) || 0;
-        const ahtTarget = parseFloat(document.getElementById('ahtTarget').value) || 300;
-        const record = {
-            date, agent, team, timeAdhered, totalScheduled, ahtTarget,
-            calls: calls.map(c => ({ ...c })), // deep copy
-            lastUpdated: new Date().toISOString()
-        };
-        let records = getAllRecords();
-        const idx = records.findIndex(r => r.date === date);
-        if (idx >= 0) records[idx] = record;
-        else records.push(record);
-        saveAllRecords(records);
-        document.getElementById('saveStatus').innerText = `✓ Saved ${date} ${new Date().toLocaleTimeString()}`;
-        setTimeout(() => { if(document.getElementById('recordDate').value === date) document.getElementById('saveStatus').innerText = '✓ Ready'; }, 2000);
-        refreshHistoryTable();
-        updateAllMetrics();
-        return true;
-    }
-
-    // Load record into form
-    function loadRecordIntoForm(dateStr) {
-        const record = getRecordByDate(dateStr);
-        if (!record) {
-            alert(`No record for ${dateStr}. Start fresh.`);
-            return false;
-        }
-        document.getElementById('agentName').value = record.agent;
-        document.getElementById('teamName').value = record.team;
-        document.getElementById('timeAdhered').value = record.timeAdhered;
-        document.getElementById('totalScheduled').value = record.totalScheduled;
-        document.getElementById('ahtTarget').value = record.ahtTarget;
-        calls = (record.calls || []).map(c => ({ ...c }));
-        renderCallRows();
-        updateAllMetrics();
-        document.getElementById('saveStatus').innerText = `📂 Loaded ${dateStr}`;
-        return true;
-    }
-
-    // Carry over from previous day
-    function carryOverFromPrevious() {
-        const currentDate = document.getElementById('recordDate').value;
-        if (!currentDate) { alert("Select a date first."); return; }
-        const allRecords = getAllRecords();
-        if (allRecords.length === 0) { alert("No previous records."); return; }
-        const sorted = [...allRecords].sort((a,b) => b.date.localeCompare(a.date));
-        let prev = null;
-        for (let rec of sorted) if (rec.date < currentDate) { prev = rec; break; }
-        if (!prev) { alert("No earlier date found."); return; }
-        loadRecordIntoForm(prev.date);
-        document.getElementById('recordDate').value = currentDate; // keep target date, but data from previous
-        document.getElementById('saveStatus').innerText = `↻ Carried over from ${prev.date}`;
-        updateAllMetrics();
-    }
-
-    // Reset form (clear all calls and schedule)
-    function resetForm() {
-        if (confirm("Reset all data? Calls and schedule will be cleared.")) {
-            calls = [];
-            renderCallRows();
-            document.getElementById('timeAdhered').value = 0;
-            document.getElementById('totalScheduled').value = 0;
-            document.getElementById('ahtTarget').value = 300;
-            updateAllMetrics();
-            document.getElementById('saveStatus').innerText = '⟳ Form reset';
-        }
-    }
-
-    // Refresh history table
-    function refreshHistoryTable() {
-        const records = getAllRecords();
-        records.sort((a,b) => b.date.localeCompare(a.date));
-        const tbody = document.getElementById('historyTableBody');
-        if (records.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="9">No records yet. Save your first entry.</td></tr>';
-            return;
-        }
-        let html = '';
-        for (let rec of records) {
-            const totalCalls = rec.calls.length;
-            const ttsCount = rec.calls.filter(c => c.tts).length;
-            const str = totalCalls ? (ttsCount / totalCalls) * 100 : null;
-            const sched = (rec.timeAdhered && rec.totalScheduled) ? (rec.timeAdhered / rec.totalScheduled) * 100 : null;
-            let totalTalk=0,totalHold=0,totalACW=0,totalKnow=0,totalCour=0,totalSTR=0;
-            for (let c of rec.calls) {
-                totalTalk += c.duration||0; totalHold += c.hold||0; totalACW += c.acw||0;
-                totalKnow += c.knowledge||0; totalCour += c.courtesy||0; totalSTR += c.strScore||0;
+            function calcWeekStats(w) {
+                const rows = weekData[w];
+                const kVals = rows.map(r => r.k).filter(v => v !== '' && !isNaN(parseFloat(v)));
+                const cVals = rows.map(r => r.c).filter(v => v !== '' && !isNaN(parseFloat(v)));
+                const avgK = safeAvg(kVals), avgC = safeAvg(cVals);
+                const totalCalls = safeSum(rows.map(r => r.calls));
+                const kCount = kVals.length, cCount = cVals.length;
+                return { avgK, avgC, totalCalls, kCount, cCount, blended:(avgK+avgC)>0?(avgK+avgC)/2:0, kScore:avgK*kCount, cScore:avgC*cCount, str:totalCalls>0?(kCount/totalCalls)*100:0 };
             }
-            const ahtMin = totalCalls ? (totalTalk+totalHold+totalACW)/totalCalls : null;
-            const csat = totalCalls ? ((totalKnow+totalCour+totalSTR)/(totalCalls*15))*100 : null;
-            const lastUp = rec.lastUpdated ? new Date(rec.lastUpdated).toLocaleString() : 'unknown';
-            html += `<tr>
-                <td>${rec.date}</td><td>${rec.agent}</td><td>${rec.team}</td>
-                <td>${str !== null ? str.toFixed(1)+'%' : 'N/A'}</td>
-                <td>${sched !== null ? sched.toFixed(1)+'%' : 'N/A'}</td>
-                <td>${ahtMin !== null ? formatAHT(ahtMin) : 'N/A'}</td>
-                <td>${csat !== null ? csat.toFixed(1)+'%' : 'N/A'}</td>
-                <td style="font-size:0.7rem;">${lastUp}</td>
-                <td><button class="secondary small" onclick="window.loadSpecificDate('${rec.date}')">Load</button></td>
-            </tr>`;
-        }
-        tbody.innerHTML = html;
-    }
-    window.loadSpecificDate = function(date) {
-        document.getElementById('recordDate').value = date;
-        loadRecordIntoForm(date);
-    };
 
-    // Weekly/monthly summaries
-    function getPeriodSummary(period) {
-        const records = getAllRecords();
-        if (records.length === 0) return "No data available.";
-        const today = new Date();
-        let filtered = [];
-        if (period === 'week') {
-            const start = new Date(today); start.setDate(today.getDate() - today.getDay()); start.setHours(0,0,0,0);
-            filtered = records.filter(r => new Date(r.date) >= start);
-        } else {
-            const start = new Date(today.getFullYear(), today.getMonth(), 1);
-            filtered = records.filter(r => new Date(r.date) >= start);
-        }
-        if (filtered.length === 0) return `No records for this ${period}.`;
-        let sumSTR=0, sumSched=0, sumAHT=0, sumCSAT=0, cntSTR=0, cntSched=0, cntAHT=0, cntCSAT=0;
-        filtered.forEach(rec => {
-            const totalCalls = rec.calls.length;
-            const ttsCount = rec.calls.filter(c => c.tts).length;
-            const str = totalCalls ? (ttsCount/totalCalls)*100 : null;
-            const sched = (rec.timeAdhered && rec.totalScheduled) ? (rec.timeAdhered/rec.totalScheduled)*100 : null;
-            let totalTalk=0,totalHold=0,totalACW=0,totalKnow=0,totalCour=0,totalSTR=0;
-            rec.calls.forEach(c => {
-                totalTalk+=c.duration||0; totalHold+=c.hold||0; totalACW+=c.acw||0;
-                totalKnow+=c.knowledge||0; totalCour+=c.courtesy||0; totalSTR+=c.strScore||0;
-            });
-            const ahtMin = totalCalls ? (totalTalk+totalHold+totalACW)/totalCalls : null;
-            const csat = totalCalls ? ((totalKnow+totalCour+totalSTR)/(totalCalls*15))*100 : null;
-            if (str !== null) { sumSTR += str; cntSTR++; }
-            if (sched !== null) { sumSched += sched; cntSched++; }
-            if (ahtMin !== null) { sumAHT += ahtMin; cntAHT++; }
-            if (csat !== null) { sumCSAT += csat; cntCSAT++; }
-        });
-        const avgSTR = cntSTR ? (sumSTR/cntSTR).toFixed(1) : 'N/A';
-        const avgSched = cntSched ? (sumSched/cntSched).toFixed(1) : 'N/A';
-        const avgAHT = cntAHT ? formatAHT(sumAHT/cntAHT) : 'N/A';
-        const avgCSAT = cntCSAT ? (sumCSAT/cntCSAT).toFixed(1) : 'N/A';
-        return `<div class="summary-flex">
-            <div class="summary-box">📊 ${period==='week'?'Weekly':'Monthly'} STR: ${avgSTR}%</div>
-            <div class="summary-box">📅 Conformance: ${avgSched}%</div>
-            <div class="summary-box">⏱️ Avg AHT: ${avgAHT}</div>
-            <div class="summary-box">⭐ CSAT: ${avgCSAT}%</div>
-        </div>`;
-    }
-    function showWeekly() { document.getElementById('summaryArea').innerHTML = getPeriodSummary('week'); }
-    function showMonthly() { document.getElementById('summaryArea').innerHTML = getPeriodSummary('month'); }
+            function allWeekStats() { return Array.from({length:NUM_WEEKS},(_,w)=>calcWeekStats(w)); }
 
-    // Compare with selected date
-    function compareWithDate() {
-        const currDate = document.getElementById('recordDate').value;
-        const compDate = document.getElementById('compareDatePicker').value;
-        if (!currDate || !compDate) { alert("Select both dates."); return; }
-        const currRec = getRecordByDate(currDate);
-        const compRec = getRecordByDate(compDate);
-        if (!currRec) { alert(`No record for ${currDate}. Save first.`); return; }
-        if (!compRec) { alert(`No record for ${compDate}.`); return; }
-        function getMetrics(rec) {
-            const totalCalls = rec.calls.length;
-            const ttsCount = rec.calls.filter(c => c.tts).length;
-            const str = totalCalls ? (ttsCount/totalCalls)*100 : null;
-            const sched = (rec.timeAdhered && rec.totalScheduled) ? (rec.timeAdhered/rec.totalScheduled)*100 : null;
-            let totalTalk=0,totalHold=0,totalACW=0,totalKnow=0,totalCour=0,totalSTR=0;
-            rec.calls.forEach(c => {
-                totalTalk+=c.duration||0; totalHold+=c.hold||0; totalACW+=c.acw||0;
-                totalKnow+=c.knowledge||0; totalCour+=c.courtesy||0; totalSTR+=c.strScore||0;
-            });
-            const ahtMin = totalCalls ? (totalTalk+totalHold+totalACW)/totalCalls : null;
-            const csat = totalCalls ? ((totalKnow+totalCour+totalSTR)/(totalCalls*15))*100 : null;
-            return { str, sched, ahtMin, csat };
-        }
-        const curr = getMetrics(currRec);
-        const comp = getMetrics(compRec);
-        let html = `<strong>📈 Comparison: ${currDate} vs ${compDate}</strong><br>`;
-        html += `STR: ${curr.str !== null ? curr.str.toFixed(1)+'%' : 'N/A'} vs ${comp.str !== null ? comp.str.toFixed(1)+'%' : 'N/A'} (diff: ${curr.str!==null && comp.str!==null ? (curr.str-comp.str).toFixed(1)+'%' : 'N/A'})<br>`;
-        html += `Conformance: ${curr.sched !== null ? curr.sched.toFixed(1)+'%' : 'N/A'} vs ${comp.sched !== null ? comp.sched.toFixed(1)+'%' : 'N/A'} (${curr.sched!==null && comp.sched!==null ? (curr.sched-comp.sched).toFixed(1)+'%' : 'N/A'})<br>`;
-        html += `AHT: ${curr.ahtMin !== null ? formatAHT(curr.ahtMin) : 'N/A'} vs ${comp.ahtMin !== null ? formatAHT(comp.ahtMin) : 'N/A'} (${curr.ahtMin!==null && comp.ahtMin!==null ? (curr.ahtMin-comp.ahtMin).toFixed(1)+' min' : 'N/A'})<br>`;
-        html += `CSAT: ${curr.csatsaved !== null ? curr.csatsaved.toFixed(1)+'%' : 'N/A'} vs ${comp.csatsaved !== null ? comp.csatsaved.toFixed(1)+'%' : 'N/A'} (${curr.csatsaved!==null && comp.csatsaved!==null ? (curr.csatsaved-comp.csatsaved).toFixed(1)+'%' : 'N/A'})`;
-        document.getElementById('compareResult').innerHTML = html;
-    }
+            function calcMonthlyStats() {
+                const stats = allWeekStats();
+                const tKScore = stats.reduce((a,s)=>a+s.kScore,0), tCScore = stats.reduce((a,s)=>a+s.cScore,0);
+                const tKCount = stats.reduce((a,s)=>a+s.kCount,0), tCCount = stats.reduce((a,s)=>a+s.cCount,0);
+                const tCalls  = stats.reduce((a,s)=>a+s.totalCalls,0);
+                const fK = tKCount>0?tKScore/tKCount:0, fC = tCCount>0?tCScore/tCCount:0;
+                const blended = (fK+fC)>0?(fK+fC)/2:0;
+                const str = tCalls>0?(tKCount/tCalls)*100:0;
+                let bestWeek=null, worstWeek=null, bestVal=-1, worstVal=999;
+                stats.forEach((s,i)=>{ if(s.blended>0 && s.blended>bestVal){ bestVal=s.blended; bestWeek=i+1; } if(s.blended>0 && s.blended<worstVal){ worstVal=s.blended; worstWeek=i+1; } });
+                return { tKScore,tCScore,tKCount,tCCount,tCalls,fK,fC,blended,str,bestWeek,worstWeek,bestVal,worstVal, weeklyStats:stats };
+            }
 
-    // Copy note to clipboard
-    function copyNoteToClipboard() {
-        const noteText = document.getElementById('noteContent').innerText;
-        navigator.clipboard.writeText(noteText).then(() => alert('Note copied!')).catch(() => alert('Manual copy needed'));
-    }
+            function calcMonthlyAHT() {
+                let allSecs=[];
+                ahtWeeks.forEach(calls => calls.forEach(v => { const s=ahtParseTime(v); if(s!==null) allSecs.push(s); }));
+                const total=allSecs.reduce((a,b)=>a+b,0), count=allSecs.length;
+                const avg=count>0?Math.round(total/count):0;
+                return {total,count,avg,allSecs};
+            }
 
-    // ----- Event binding & init -----
-    function bindEvents() {
-        document.getElementById('saveBtn').addEventListener('click', saveCurrentRecord);
-        document.getElementById('loadDateBtn').addEventListener('click', () => loadRecordIntoForm(document.getElementById('recordDate').value));
-        document.getElementById('carryOverBtn').addEventListener('click', carryOverFromPrevious);
-        document.getElementById('resetFormBtn').addEventListener('click', resetForm);
-        document.getElementById('weeklySummaryBtn').addEventListener('click', showWeekly);
-        document.getElementById('monthlySummaryBtn').addEventListener('click', showMonthly);
-        document.getElementById('compareBtn').addEventListener('click', compareWithDate);
-        document.getElementById('copyNoteBtn').addEventListener('click', copyNoteToClipboard);
-        document.getElementById('addCallBtn').addEventListener('click', addCall);
-        document.getElementById('timeAdhered').addEventListener('input', updateAllMetrics);
-        document.getElementById('totalScheduled').addEventListener('input', updateAllMetrics);
-        document.getElementById('ahtTarget').addEventListener('input', updateAllMetrics);
-        document.getElementById('agentName').addEventListener('input', updateCopyNote);
-        document.getElementById('teamName').addEventListener('change', updateCopyNote);
-        document.getElementById('recordDate').addEventListener('change', () => { updateAllMetrics(); refreshHistoryTable(); });
-    }
+            function ahtParseTime(str) {
+                if(!str||!str.trim()) return null;
+                const parts=str.trim().split(':').map(Number);
+                if(parts.some(isNaN)) return null;
+                if(parts.length===2) return parts[0]*60+parts[1];
+                if(parts.length===3) return parts[0]*3600+parts[1]*60+parts[2];
+                return null;
+            }
 
-    function init() {
-        bindEvents();
-        const today = new Date().toISOString().slice(0,10);
-        document.getElementById('recordDate').value = today;
-        document.getElementById('compareDatePicker').value = today;
-        // try to load existing for today
-        const existing = getRecordByDate(today);
-        if (existing) loadRecordIntoForm(today);
-        else {
-            // default sample calls (to match example)
-            calls = [
-                { duration: 23.2, hold: 0, acw: 0, knowledge: 4.92, courtesy: 4.96, strScore: 4.8, tts: true },
-                { duration: 23.2, hold: 0, acw: 0, knowledge: 4.92, courtesy: 4.96, strScore: 4.8, tts: true }
-            ];
-            renderCallRows();
-            updateAllMetrics();
-        }
-        refreshHistoryTable();
-    }
-    init();
-</script>
+            function ahtFormatTime(secs) {
+                if(secs===null||isNaN(secs)) return '–';
+                const h=Math.floor(secs/3600), m=Math.floor((secs%3600)/60), s=secs%60;
+                if(h>0) return `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+                return `${m}:${String(s).padStart(2,'0')}`;
+            }
+
+            function saveToLocalStorage() {
+                const data = {
+                    weekData, weekCollapsed, ahtWeeks,
+                    agentName: $('agent-name')?.value || '',
+                    ahtSecs: $('aht-secs-input')?.value || '',
+                    holdPct: $('hold-pct')?.value || '',
+                    transferPct: $('transfer-pct')?.value || '',
+                    ttsPct: $('tts-pct')?.value || '',
+                    ahtThreshGood: $('thresh-good')?.value || '240',
+                    ahtThreshAvg: $('thresh-avg')?.value || '360',
+                };
+                localStorage.setItem('qa_scorecard_v4', JSON.stringify(data));
+            }
+
+            function loadFromLocalStorage() {
+                try {
+                    const theme = localStorage.getItem('qa_theme');
+                    if (theme) document.documentElement.setAttribute('data-theme', theme);
+                    const raw = localStorage.getItem('qa_scorecard_v4');
+                    if (!raw) return;
+                    const data = JSON.parse(raw);
+                    if(data.weekData && Array.isArray(data.weekData)) {
+                        weekData = data.weekData;
+                        while(weekData.length < NUM_WEEKS) weekData.push([{date:'',k:'',c:'',calls:''}]);
+                    }
+                    if(data.weekCollapsed) weekCollapsed = data.weekCollapsed.slice(0,NUM_WEEKS);
+                    if(data.ahtWeeks && Array.isArray(data.ahtWeeks)) {
+                        ahtWeeks = data.ahtWeeks;
+                        // FIX: ensure ahtWeeks always has NUM_AHT_WEEKS (5) slots
+                        while(ahtWeeks.length < NUM_AHT_WEEKS) ahtWeeks.push([]);
+                    }
+                    if(data.ahtThreshGood) $('thresh-good').value = data.ahtThreshGood;
+                    if(data.ahtThreshAvg)  $('thresh-avg').value  = data.ahtThreshAvg;
+                    setTimeout(() => {
+                        if(data.agentName && $('agent-name')) $('agent-name').value = data.agentName;
+                        if(data.ahtSecs && $('aht-secs-input')) { $('aht-secs-input').value = data.ahtSecs; updateAHT(); }
+                        if(data.holdPct && $('hold-pct')) $('hold-pct').value = data.holdPct;
+                        if(data.transferPct && $('transfer-pct')) $('transfer-pct').value = data.transferPct;
+                        if(data.ttsPct && $('tts-pct')) $('tts-pct').value = data.ttsPct;
+                    }, 100);
+                } catch(e){ console.warn('Load error:',e); }
+            }
+
+            // ---------- THEME CYCLING (dark → light → barbie → apple) ----------
+            const themes = ['dark', 'light', 'barbie', 'apple'];
+            const themeIcons = ['🌙', '☀️', '🎀', '🍏'];
+            let currentThemeIndex = 0;
+
+            function cycleTheme() {
+                currentThemeIndex = (currentThemeIndex + 1) % themes.length;
+                const theme = themes[currentThemeIndex];
+                document.documentElement.setAttribute('data-theme', theme);
+                localStorage.setItem('qa_theme', theme);
+                const btn = document.getElementById('theme-btn');
+                if(btn) btn.textContent = themeIcons[currentThemeIndex];
+                setTimeout(() => { ahtDrawChart(); drawMonthlyBarChart(); drawKPITrendChart(); }, 200);
+            }
+
+            function setThemeFromStorage() {
+                const saved = localStorage.getItem('qa_theme') || 'dark';
+                const idx = themes.indexOf(saved);
+                currentThemeIndex = idx >= 0 ? idx : 0;
+                document.documentElement.setAttribute('data-theme', themes[currentThemeIndex]);
+                const btn = document.getElementById('theme-btn');
+                if(btn) btn.textContent = themeIcons[currentThemeIndex];
+            }
+
+            // ---------- UI BUILDERS ----------
+            function buildStatCards() {
+                const m = calcMonthlyStats();
+                const html = `
+                <div class="stat-card accent-blue"><div class="stat-card-icon">📞</div><div class="stat-card-label">Total Calls</div><div class="stat-card-value">${m.tCalls}</div><div class="stat-card-sub">All 5 weeks</div></div>
+                <div class="stat-card accent-purple"><div class="stat-card-icon">⭐</div><div class="stat-card-label">Blended Score</div><div class="stat-card-value">${m.blended.toFixed(2)}</div><div class="stat-card-sub">K:${m.fK.toFixed(2)} C:${m.fC.toFixed(2)}</div><span class="stat-card-trend ${m.blended>=4.90?'trend-up':m.blended>=4.85?'trend-neutral':'trend-down'}">${m.blended>=4.90?'✓ On Track':m.blended>=4.85?'~ Close':'⚠ Below'}</span></div>
+                <div class="stat-card accent-gold"><div class="stat-card-icon">📈</div><div class="stat-card-label">STR</div><div class="stat-card-value">${m.str.toFixed(1)}%</div><div class="stat-card-sub">Target 30%</div><span class="stat-card-trend ${m.str>=30?'trend-up':'trend-down'}">${m.str>=30?'✓ Met':'⚠ Below'}</span></div>
+                <div class="stat-card accent-cyan"><div class="stat-card-icon">🏆</div><div class="stat-card-label">Best Week</div><div class="stat-card-value">${m.bestWeek?'W'+m.bestWeek:'–'}</div><div class="stat-card-sub">${m.bestVal>0?m.bestVal.toFixed(2):'N/A'}</div></div>`;
+                if($('scorecard-stat-cards')) $('scorecard-stat-cards').innerHTML = html;
+            }
+
+            function buildWeekTables() {
+                const container = $('weeks-container');
+                if (!container) return;
+                container.innerHTML = '';
+                for (let w = 0; w < NUM_WEEKS; w++) container.appendChild(createWeekBlock(w));
+                for (let w = 0; w < NUM_WEEKS; w++) {
+                    const content = $(`week-content-${w}`);
+                    if (content && weekCollapsed[w]) {
+                        content.classList.add('collapsed');
+                        content.style.transition = 'none';
+                        setTimeout(() => { content.style.transition = ''; }, 50);
+                    }
+                }
+            }
+
+            function createWeekBlock(w) {
+                const block = document.createElement('div');
+                block.className = 'week-block';
+                block.id = `week-block-${w}`;
+                const stats = calcWeekStats(w);
+                block.innerHTML = `
+                <div class="week-header-bar" onclick="toggleWeekCollapse(${w})">
+                  <span class="week-header-title">📅 WEEK ${w+1}</span>
+                  <span class="week-header-badge">Blended: ${stats.blended.toFixed(2)} | Calls: ${stats.totalCalls}</span>
+                  <span class="week-collapse-icon" id="week-icon-${w}">${weekCollapsed[w]?'▸':'▾'}</span>
+                </div>
+                <div class="week-content" id="week-content-${w}">
+                  <div class="table-wrap">
+                    <table class="data-table"><thead><tr><th>Day</th><th>Survey (K)</th><th>Survey (C)</th><th>Calls</th><th style="width:36px">Del</th></tr></thead><tbody id="week-tbody-${w}"></tbody></table>
+                  </div>
+                  <button class="add-row-btn" onclick="event.stopPropagation();addRow(${w})">+ Add Row</button>
+                </div>`;
+                rebuildWeekRows(w, block.querySelector(`#week-tbody-${w}`));
+                return block;
+            }
+
+            function rebuildWeekRows(w, tbody) {
+                if (!tbody) tbody = $(`week-tbody-${w}`);
+                if (!tbody) return;
+                tbody.innerHTML = '';
+                weekData[w].forEach((row, r) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                  <td><input type="date" value="${row.date}" oninput="setVal(${w},${r},'date',this.value)"/></td>
+                  <td><input type="number" min="1" max="5" step="0.01" placeholder="–" value="${row.k}" oninput="setVal(${w},${r},'k',this.value)"/></td>
+                  <td><input type="number" min="1" max="5" step="0.01" placeholder="–" value="${row.c}" oninput="setVal(${w},${r},'c',this.value)"/></td>
+                  <td><input type="number" min="0" placeholder="0" value="${row.calls}" oninput="setVal(${w},${r},'calls',this.value)"/></td>
+                  <td><button class="row-del-btn" onclick="deleteRow(${w},${r})">✕</button></td>`;
+                    tbody.appendChild(tr);
+                });
+                const stats = calcWeekStats(w);
+                const arr = [
+                    { cls: 'row-highlight', label: 'AVE (K)', val: stats.avgK.toFixed(2) },
+                    { cls: 'row-highlight', label: 'AVE (C)', val: stats.avgC.toFixed(2) },
+                    { cls: 'row-gold', label: 'BLENDED', val: stats.blended.toFixed(2) },
+                    { cls: 'row-summary', label: '# Calls', val: stats.totalCalls },
+                ];
+                arr.forEach(sr => {
+                    const tr = document.createElement('tr');
+                    tr.className = sr.cls;
+                    tr.innerHTML = `<td style="text-align:left;padding-left:10px;">${sr.label}</td><td colspan="4">${sr.val}</td>`;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            function buildKPISidebar() {
+                const container = $('kpi-sidebar');
+                if (!container) return;
+                const stats = allWeekStats();
+                const month = calcMonthlyStats();
+                container.innerHTML = `
+                <div class="glass-card" style="margin-bottom:10px;">
+                  <div class="glass-card-header"><span class="glass-card-title">📊 Survey Score</span></div>
+                  <div class="glass-card-body no-padding"><div class="table-wrap"><table class="data-table">
+                    <thead><tr><th></th>${[...Array(NUM_WEEKS)].map((_,i)=>`<th>W${i+1}</th>`).join('')}</tr></thead>
+                    <tbody>
+                      <tr><td style="text-align:left;color:var(--accent-gold);">KNOWLEDGE</td>${stats.map(s=>`<td>${Math.round(s.kScore)}</td>`).join('')}</tr>
+                      <tr><td style="text-align:left;color:var(--accent-gold);">COURTESY</td>${stats.map(s=>`<td>${Math.round(s.cScore)}</td>`).join('')}</tr>
+                    </tbody>
+                  </table></div></div>
+                </div>
+                <div class="glass-card" style="margin-bottom:10px;">
+                  <div class="glass-card-header"><span class="glass-card-title">📋 Survey Count</span></div>
+                  <div class="glass-card-body no-padding"><div class="table-wrap"><table class="data-table">
+                    <thead><tr><th></th>${[...Array(NUM_WEEKS)].map((_,i)=>`<th>W${i+1}</th>`).join('')}</tr></thead>
+                    <tbody>
+                      <tr><td style="text-align:left;">KNOWLEDGE</td>${stats.map(s=>`<td>${s.kCount}</td>`).join('')}</tr>
+                      <tr><td style="text-align:left;">COURTESY</td>${stats.map(s=>`<td>${s.cCount}</td>`).join('')}</tr>
+                    </tbody>
+                  </table></div></div>
+                </div>
+                <div class="glass-card" style="margin-bottom:10px;">
+                  <div class="glass-card-header"><span class="glass-card-title">🎯 Final Scores</span></div>
+                  <div class="glass-card-body">
+                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">
+                      <div><div style="font-size:10px;color:var(--text-muted);">K</div><div style="font-size:20px;font-weight:800;">${month.fK.toFixed(2)}</div></div>
+                      <div><div style="font-size:10px;color:var(--text-muted);">C</div><div style="font-size:20px;font-weight:800;">${month.fC.toFixed(2)}</div></div>
+                      <div><div style="font-size:10px;color:var(--accent-gold);">Blended</div><div style="font-size:22px;font-weight:900;color:var(--accent-gold);">${month.blended.toFixed(2)}</div></div>
+                    </div>
+                    <div style="margin-top:8px;font-size:9px;color:var(--text-muted);text-align:center;">Targets: K≥4.85 | C≥4.90</div>
+                  </div>
+                </div>
+                <div class="glass-card">
+                  <div class="glass-card-header"><span class="glass-card-title">📈 STR Tracking</span></div>
+                  <div class="glass-card-body no-padding"><div class="table-wrap"><table class="data-table">
+                    <tbody>${stats.map((s,i)=>`<tr><td style="text-align:left;">W${i+1}</td><td>${s.str.toFixed(2)}%</td></tr>`).join('')}<tr class="row-gold"><td style="text-align:left;">TOTAL</td><td><strong>${month.str.toFixed(2)}%</strong></td></tr></tbody>
+                  </table></div></div>
+                  <div style="padding:8px 14px;font-size:9px;color:var(--text-muted);">Target: 30%</div>
+                </div>`;
+            }
+
+            function buildSummaryCard() {
+                const container = $('summary-card-bottom');
+                if (!container) return;
+                const month = calcMonthlyStats();
+                container.innerHTML = `
+                <div class="glass-card-header"><span class="glass-card-title">👤 Agent Summary</span><span class="pulse-dot"></span></div>
+                <div class="glass-card-body">
+                  <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;">
+                    <div style="flex:1;min-width:140px;">
+                      <label style="font-size:10px;color:var(--text-muted);texttransform:uppercase;letter-spacing:0.06em;">Agent Name</label>
+                      <input type="text" id="agent-name" style="width:100%;background:var(--bg-input);border:1px solid var(--border-subtle);color:var(--text-primary);font-family:var(--font-sans);font-size:13px;font-weight:600;padding:7px 10px;border-radius:8px;outline:none;" placeholder="Agent Name" oninput="saveToLocalStorage()" />
+                    </div>
+                    <div style="text-align:center;min-width:70px;"><div style="font-size:9px;color:var(--text-muted);">Total Calls</div><div style="font-size:20px;font-weight:800;">${month.tCalls}</div></div>
+                    <div style="text-align:center;min-width:70px;"><div style="font-size:9px;color:var(--text-muted);">AHT (secs)</div><input type="number" id="aht-secs-input" style="width:80px;background:var(--bg-input);border:1px solid var(--border-subtle);color:var(--text-primary);font-family:var(--font-mono);font-size:14px;font-weight:700;padding:5px;border-radius:8px;text-align:center;outline:none;" placeholder="0" min="0" oninput="updateAHT()" /></div>
+                    <div style="text-align:center;min-width:50px;"><div style="font-size:9px;color:var(--text-muted);">AHT</div><div style="font-size:16px;font-weight:700;" id="sum-aht-mins">0:00</div></div>
+                    <div style="text-align:center;min-width:50px;"><div style="font-size:9px;color:var(--text-muted);">K</div><div style="font-size:16px;font-weight:700;">${month.fK.toFixed(2)}</div></div>
+                    <div style="text-align:center;min-width:50px;"><div style="font-size:9px;color:var(--text-muted);">C</div><div style="font-size:16px;font-weight:700;">${month.fC.toFixed(2)}</div></div>
+                    <div style="text-align:center;min-width:50px;"><div style="font-size:9px;color:var(--accent-gold);">Blended</div><div style="font-size:18px;font-weight:800;color:var(--accent-gold);">${month.blended.toFixed(2)}</div></div>
+                    <div style="text-align:center;min-width:50px;"><div style="font-size:9px;color:var(--text-muted);">STR</div><div style="font-size:16px;font-weight:700;">${month.str.toFixed(1)}%</div></div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                      <div style="text-align:center;"><div style="font-size:9px;color:var(--text-muted);">Hold%</div><input type="number" id="hold-pct" style="width:55px;background:var(--bg-input);border:1px solid var(--border-subtle);color:var(--text-primary);font-family:var(--font-mono);font-size:12px;padding:4px;border-radius:6px;text-align:center;outline:none;" placeholder="0" min="0" max="100" oninput="saveToLocalStorage()" /></div>
+                      <div style="text-align:center;"><div style="font-size:9px;color:var(--text-muted);">Trans%</div><input type="number" id="transfer-pct" style="width:55px;background:var(--bg-input);border:1px solid var(--border-subtle);color:var(--text-primary);font-family:var(--font-mono);font-size:12px;padding:4px;border-radius:6px;text-align:center;outline:none;" placeholder="0" min="0" max="100" oninput="saveToLocalStorage()" /></div>
+                      <div style="text-align:center;"><div style="font-size:9px;color:var(--text-muted);">TTS%</div><input type="number" id="tts-pct" style="width:55px;background:var(--bg-input);border:1px solid var(--border-subtle);color:var(--text-primary);font-family:var(--font-mono);font-size:12px;padding:4px;border-radius:6px;text-align:center;outline:none;" placeholder="0" min="0" max="100" oninput="saveToLocalStorage()" /></div>
+                    </div>
+                  </div>
+                </div>`;
+                setTimeout(() => {
+                    const saved = JSON.parse(localStorage.getItem('qa_scorecard_v4') || '{}');
+                    if (saved.agentName && $('agent-name')) $('agent-name').value = saved.agentName;
+                    if (saved.ahtSecs && $('aht-secs-input')) { $('aht-secs-input').value = saved.ahtSecs; updateAHT(); }
+                }, 60);
+            }
+
+            function ahtRenderTable() {
+                const tbody = $('aht-tbody');
+                if (!tbody) return;
+                const calls = ahtWeeks[ahtCurrentWeek];
+                tbody.innerHTML = calls.length === 0 ?
+                    '<tr><td colspan="4" style="padding:24px;color:var(--text-muted);text-align:center;font-style:italic;">No entries — click "+ Add Call"</td></tr>' :
+                    calls.map((val, i) => {
+                        const secs = ahtParseTime(val);
+                        return `<tr class="animate-pop">
+                    <td><span style="font-size:10px;color:var(--text-muted);">CALL ${String(i+1).padStart(2,'0')}</span></td>
+                    <td><input class="aht-time-input${secs===null&&val.trim()!==''?' invalid':''}" id="aht-inp-${i}" type="text" value="${val}" placeholder="3:22" maxlength="8" oninput="ahtUpdateRow(${i},this.value)" onkeydown="if(event.key==='Enter')ahtAddRow()" /></td>
+                    <td><span style="color:var(--text-muted);font-size:11px;" id="aht-secs-${i}">${secs!==null?secs+'s':'–'}</span></td>
+                    <td><button class="row-del-btn" onclick="ahtDeleteRow(${i})">✕</button></td></tr>`;
+                    }).join('');
+                $('aht-badge').textContent = `${calls.length} call${calls.length!==1?'s':''}`;
+                $('aht-week-label').textContent = `Week ${ahtCurrentWeek+1}`;
+            }
+
+            function buildAHTStatCards() {
+                const calls = ahtWeeks[ahtCurrentWeek];
+                const secsList = calls.map(v => ahtParseTime(v)).filter(v => v !== null);
+                const count = secsList.length;
+                const total = secsList.reduce((a, b) => a + b, 0);
+                const avg = count > 0 ? Math.round(total / count) : 0;
+                const gd = parseInt($('thresh-good')?.value) || 240;
+                const av = parseInt($('thresh-avg')?.value) || 360;
+                const perfClass = count === 0 ? 'trend-neutral' : avg <= gd ? 'trend-up' : avg <= av ? 'trend-neutral' : 'trend-down';
+                const perfLabel = count === 0 ? '—' : avg <= gd ? '✓ Good' : avg <= av ? '~ Avg' : '⚠ High';
+                const maht = calcMonthlyAHT();
+                if ($('aht-stat-cards')) $('aht-stat-cards').innerHTML = `
+                <div class="stat-card accent-blue"><div class="stat-card-icon">📞</div><div class="stat-card-label">Calls This Week</div><div class="stat-card-value">${count}</div><div class="stat-card-sub">Week ${ahtCurrentWeek+1}</div></div>
+                <div class="stat-card accent-cyan"><div class="stat-card-icon">⏱</div><div class="stat-card-label">Total Talk Time</div><div class="stat-card-value">${ahtFormatTime(total)}</div><div class="stat-card-sub">${total}s</div></div>
+                <div class="stat-card accent-purple"><div class="stat-card-icon">📊</div><div class="stat-card-label">AHT</div><div class="stat-card-value">${count>0?ahtFormatTime(avg):'–'}</div><span class="stat-card-trend ${perfClass}">${perfLabel}</span></div>
+                <div class="stat-card accent-gold"><div class="stat-card-icon">🎯</div><div class="stat-card-label">Monthly AHT Avg</div><div class="stat-card-value">${ahtFormatTime(maht.avg)}</div><div class="stat-card-sub">All weeks</div></div>`;
+            }
+
+            function buildAHTSummaryCard() {
+                const container = $('aht-summary-card');
+                if (!container) return;
+                const calls = ahtWeeks[ahtCurrentWeek];
+                const secsList = calls.map(v => ahtParseTime(v)).filter(v => v !== null);
+                const count = secsList.length;
+                const total = secsList.reduce((a, b) => a + b, 0);
+                const avg = count > 0 ? Math.round(total / count) : 0;
+                const gd = parseInt($('thresh-good')?.value) || 240;
+                const av = parseInt($('thresh-avg')?.value) || 360;
+                let perfClass = 'aht-perf-good', perfText = '— No Data —', resultColor = '';
+                if (count > 0) {
+                    if (avg <= gd) { perfClass = 'aht-perf-good'; perfText = '✓ GOOD'; resultColor = 'color:#22c55e;'; }
+                    else if (avg <= av) { perfClass = 'aht-perf-avg'; perfText = '~ AVERAGE'; resultColor = 'color:#f0b429;'; }
+                    else { perfClass = 'aht-perf-high'; perfText = '⚠ HIGH'; resultColor = 'color:#ef4444;'; }
+                }
+                container.innerHTML = `
+                <div class="glass-card-header"><span class="glass-card-title">📊 Summary — Week ${ahtCurrentWeek+1}</span></div>
+                <div class="glass-card-body" style="text-align:center;">
+                  <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;">Average Handle Time</div>
+                  <div class="aht-result-display" style="${resultColor}">${count>0?ahtFormatTime(avg):'–'}</div>
+                  <div style="color:var(--text-muted);font-size:11px;">${count>0?avg+' seconds':'–'}</div>
+                  <div style="margin-top:8px;"><span class="aht-perf-tag ${perfClass}">${perfText}</span></div>
+                </div>`;
+            }
+
+            function ahtRecalc() { buildAHTStatCards(); buildAHTSummaryCard(); ahtDrawChart(); }
+
+            function ahtDrawChart() {
+                const canvas = $('aht-trend-chart');
+                if (!canvas || canvas.offsetParent === null) return;
+                const ctx = canvas.getContext('2d');
+                const avgs = ahtWeeks.map(calls => {
+                    const secs = calls.map(v => ahtParseTime(v)).filter(v => v !== null);
+                    return secs.length ? Math.round(secs.reduce((a, b) => a + b, 0) / secs.length) : null;
+                });
+                const labels = ahtWeeks.map((_, i) => `Week ${i+1}`);
+                const good = parseInt($('thresh-good')?.value) || 240;
+                const avgT = parseInt($('thresh-avg')?.value) || 360;
+                const bgColors = avgs.map(v => v === null ? 'rgba(100,110,130,0.4)' : v <= good ? 'rgba(34,197,94,0.7)' : v <= avgT ? 'rgba(240,180,41,0.7)' : 'rgba(239,68,68,0.7)');
+                const borderColors = avgs.map(v => v === null ? '#555' : v <= good ? '#22c55e' : v <= avgT ? '#f0b429' : '#ef4444');
+                if (ahtChart) { ahtChart.destroy(); ahtChart = null; }
+                const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+                ahtChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: { labels, datasets: [{ label: 'Avg AHT (seconds)', data: avgs, backgroundColor: bgColors, borderColor: borderColors, borderWidth: 2, borderRadius: 8 }] },
+                    options: {
+                        responsive: true, animation: { duration: 500 },
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => { const v = ctx.raw; return v !== null ? `AHT: ${ahtFormatTime(v)} (${v}s)` : 'No data'; } } } },
+                        scales: {
+                            x: { ticks: { color: isDark ? '#9aa4bf' : '#555', font: { family: 'JetBrains Mono', size: 11 } }, grid: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)' } },
+                            y: { beginAtZero: true, ticks: { color: isDark ? '#9aa4bf' : '#555', font: { family: 'JetBrains Mono', size: 10 }, callback: v => ahtFormatTime(v) }, grid: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)' } }
+                        }
+                    }
+                });
+            }
+
+            function buildMonthlyTab() { buildMonthlyStatCards(); buildMonthlyKPIBody(); buildMonthlyBreakdownTable(); drawMonthlyBarChart(); }
+
+            function buildMonthlyStatCards() {
+                const m = calcMonthlyStats();
+                const ahtM = calcMonthlyAHT();
+                if ($('monthly-stat-cards')) $('monthly-stat-cards').innerHTML = `
+                <div class="stat-card accent-blue"><div class="stat-card-icon">📞</div><div class="stat-card-label">Total Monthly Calls</div><div class="stat-card-value">${m.tCalls}</div></div>
+                <div class="stat-card accent-purple"><div class="stat-card-icon">⭐</div><div class="stat-card-label">Blended Score</div><div class="stat-card-value">${m.blended.toFixed(2)}</div><span class="stat-card-trend ${m.blended>=4.90?'trend-up':m.blended>=4.85?'trend-neutral':'trend-down'}">${m.blended>=4.90?'✓ Excellent':m.blended>=4.85?'~ Good':'⚠ Needs Work'}</span></div>
+                <div class="stat-card accent-cyan"><div class="stat-card-icon">⏱</div><div class="stat-card-label">Monthly AHT</div><div class="stat-card-value">${ahtFormatTime(ahtM.avg)}</div><div class="stat-card-sub">${ahtM.count} calls</div></div>
+                <div class="stat-card accent-gold"><div class="stat-card-icon">🏆</div><div class="stat-card-label">Best Week</div><div class="stat-card-value">${m.bestWeek?'Week '+m.bestWeek:'–'}</div><div class="stat-card-sub">${m.bestVal>0?m.bestVal.toFixed(2):'N/A'}</div></div>
+                <div class="stat-card accent-green"><div class="stat-card-icon">📈</div><div class="stat-card-label">STR</div><div class="stat-card-value">${m.str.toFixed(1)}%</div><span class="stat-card-trend ${m.str>=30?'trend-up':'trend-down'}">${m.str>=30?'✓ Met':'⚠ Below'}</span></div>
+                <div class="stat-card accent-pink"><div class="stat-card-icon">🔻</div><div class="stat-card-label">Lowest Week</div><div class="stat-card-value">${m.worstWeek?'Week '+m.worstWeek:'–'}</div><div class="stat-card-sub">${m.worstVal<999?m.worstVal.toFixed(2):'N/A'}</div></div>`;
+            }
+
+            function buildMonthlyKPIBody() {
+                const m = calcMonthlyStats();
+                const ahtM = calcMonthlyAHT();
+                const gd = parseInt($('thresh-good')?.value) || 240;
+                const av = parseInt($('thresh-avg')?.value) || 360;
+                const blendedPct = Math.min(100, (m.blended / 4.90) * 100);
+                const strPct = Math.min(100, (m.str / 30) * 100);
+                const ahtPct = ahtM.avg > 0 ? Math.min(100, (gd / ahtM.avg) * 100) : 0;
+                if ($('monthly-kpi-body')) $('monthly-kpi-body').innerHTML = `
+                <div class="progress-wrapper"><div class="progress-label-row"><span>Blended Score vs 4.90</span><span>${m.blended.toFixed(2)}/4.90</span></div><div class="progress-bar-outer"><div class="progress-bar-inner ${m.blended>=4.90?'green':m.blended>=4.85?'gold':'red'}" style="width:${blendedPct}%"></div></div></div>
+                <div class="progress-wrapper"><div class="progress-label-row"><span>STR vs 30%</span><span>${m.str.toFixed(1)}%/30%</span></div><div class="progress-bar-outer"><div class="progress-bar-inner ${m.str>=30?'green':'purple'}" style="width:${strPct}%"></div></div></div>
+                <div class="progress-wrapper"><div class="progress-label-row"><span>AHT vs Good (${gd}s)</span><span>${ahtM.avg}s/${gd}s</span></div><div class="progress-bar-outer"><div class="progress-bar-inner ${ahtM.avg<=gd?'green':ahtM.avg<=av?'gold':'red'}" style="width:${Math.min(100,ahtPct)}%"></div></div></div>`;
+            }
+
+            function buildMonthlyBreakdownTable() {
+                const stats = allWeekStats();
+                const ahtAvgs = ahtWeeks.map(calls => {
+                    const secs = calls.map(v => ahtParseTime(v)).filter(v => v !== null);
+                    return secs.length ? Math.round(secs.reduce((a, b) => a + b, 0) / secs.length) : 0;
+                });
+                const m = calcMonthlyStats();
+                if ($('monthly-breakdown-table')) $('monthly-breakdown-table').innerHTML = `
+                <thead><tr><th>Week</th><th>Total Calls</th><th>Avg K</th><th>Avg C</th><th>Blended</th><th>STR</th><th>AHT (s)</th><th>Status</th></tr></thead>
+                <tbody>${stats.map((s,i)=>`<tr><td><strong>Week ${i+1}</strong></td><td>${s.totalCalls}</td><td>${s.avgK.toFixed(2)}</td><td>${s.avgC.toFixed(2)}</td><td><strong>${s.blended.toFixed(2)}</strong></td><td>${s.str.toFixed(1)}%</td><td>${ahtAvgs[i]||'–'}</td><td><span class="badge ${s.blended>=4.90?'badge-green':s.blended>=4.85?'badge-yellow':'badge-red'}">${s.blended>=4.90?'Excellent':s.blended>=4.85?'Good':'Needs Work'}</span></td></tr>`).join('')}
+                <tr class="row-gold"><td><strong>MONTHLY</strong></td><td>${m.tCalls}</td><td>${m.fK.toFixed(2)}</td><td>${m.fC.toFixed(2)}</td><td><strong>${m.blended.toFixed(2)}</strong></td><td>${m.str.toFixed(1)}%</td><td>${calcMonthlyAHT().avg||'–'}</td><td><span class="badge badge-blue">Summary</span></td></tr></tbody>`;
+            }
+
+            function drawMonthlyBarChart() {
+                const canvas = $('monthly-bar-chart');
+                if (!canvas || canvas.offsetParent === null) return;
+                const ctx = canvas.getContext('2d');
+                const stats = allWeekStats();
+                const blendedData = stats.map(s => s.blended);
+                const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+                if (monthlyBarChart) monthlyBarChart.destroy();
+                monthlyBarChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: stats.map((_, i) => `Week ${i+1}`),
+                        datasets: [
+                            { label: 'Blended', data: blendedData, backgroundColor: blendedData.map(v => v >= 4.90 ? 'rgba(34,197,94,0.7)' : v >= 4.85 ? 'rgba(240,180,41,0.7)' : 'rgba(239,68,68,0.7)'), borderColor: blendedData.map(v => v >= 4.90 ? '#22c55e' : v >= 4.85 ? '#f0b429' : '#ef4444'), borderWidth: 2, borderRadius: 8 },
+                            { label: 'Target (4.90)', data: Array(NUM_WEEKS).fill(4.90), type: 'line', borderColor: '#4f8fff', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { labels: { color: isDark ? '#9aa4bf' : '#555' } } },
+                        scales: {
+                            x: { ticks: { color: isDark ? '#9aa4bf' : '#555' }, grid: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)' } },
+                            y: { min: 4.0, max: 5.0, ticks: { stepSize: 0.1, color: isDark ? '#9aa4bf' : '#555' }, grid: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)' } }
+                        }
+                    }
+                });
+            }
+
+            function buildKPITab() { buildKPIStatCards(); buildKPIProgressBody(); buildKPIRankingBody(); drawKPITrendChart(); }
+
+            function buildKPIStatCards() {
+                const m = calcMonthlyStats();
+                const ahtM = calcMonthlyAHT();
+                const gd = parseInt($('thresh-good')?.value) || 240;
+                const met = (m.blended >= 4.85 ? 1 : 0) + (m.str >= 30 ? 1 : 0) + (ahtM.count > 0 && ahtM.avg <= gd ? 1 : 0);
+                if ($('kpi-stat-cards')) $('kpi-stat-cards').innerHTML = `
+                <div class="stat-card accent-green"><div class="stat-card-icon">✅</div><div class="stat-card-label">KPIs Met</div><div class="stat-card-value">${met}/3</div></div>
+                <div class="stat-card accent-red"><div class="stat-card-icon">⚠️</div><div class="stat-card-label">At Risk</div><div class="stat-card-value">${3-met}</div></div>
+                <div class="stat-card accent-blue"><div class="stat-card-icon">📊</div><div class="stat-card-label">Data Completeness</div><div class="stat-card-value">${m.tCalls>0?'✓':'⚠'}</div></div>`;
+            }
+
+            function buildKPIProgressBody() {
+                const m = calcMonthlyStats();
+                const ahtM = calcMonthlyAHT();
+                const gd = parseInt($('thresh-good')?.value) || 240;
+                const av = parseInt($('thresh-avg')?.value) || 360;
+                const items = [
+                    { label: 'Blended (min 4.85)', val: m.blended, target: 4.85, max: 5.0, cls: m.blended >= 4.85 ? 'green' : 'red' },
+                    { label: 'STR (min 30%)', val: m.str, target: 30, max: 50, cls: m.str >= 30 ? 'green' : 'purple' },
+                    { label: 'AHT (≤' + gd + 's)', val: ahtM.count > 0 ? ahtM.avg : gd + 1, target: gd, max: av + 120, cls: ahtM.count > 0 && ahtM.avg <= gd ? 'green' : ahtM.avg <= av ? 'gold' : 'red', invert: true },
+                ];
+                if ($('kpi-progress-body')) $('kpi-progress-body').innerHTML = items.map(item => {
+                    const pct = item.invert ? Math.max(0, Math.min(100, ((item.max - item.val) / (item.max - item.target)) * 100)) : Math.min(100, (item.val / item.target) * 100);
+                    return `<div class="progress-wrapper"><div class="progress-label-row"><span>${item.label}</span><span>${item.val.toFixed(1)} / ${item.target}</span></div><div class="progress-bar-outer"><div class="progress-bar-inner ${item.cls}" style="width:${pct}%"></div></div></div>`;
+                }).join('');
+            }
+
+            function buildKPIRankingBody() {
+                const stats = allWeekStats();
+                const ranked = stats.map((s, i) => ({ week: i + 1, blended: s.blended })).filter(r => r.blended > 0).sort((a, b) => b.blended - a.blended);
+                if ($('kpi-ranking-body')) $('kpi-ranking-body').innerHTML = ranked.length === 0 ?
+                    '<p style="color:var(--text-muted);text-align:center;">No data</p>' :
+                    ranked.map((r, i) => `
+                    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-subtle);">
+                      <span style="font-size:18px;font-weight:900;width:28px;text-align:center;color:${i===0?'#f0b429':i===1?'#9aa4bf':i===2?'#cd7f32':'var(--text-muted)'}">#${i+1}</span>
+                      <span style="flex:1;font-weight:600;">Week ${r.week}</span>
+                      <span style="font-family:var(--font-mono);font-weight:700;">${r.blended.toFixed(2)}</span>
+                    </div>`).join('');
+            }
+
+            function drawKPITrendChart() {
+                const canvas = $('kpi-trend-chart');
+                if (!canvas || canvas.offsetParent === null) return;
+                const ctx = canvas.getContext('2d');
+                const stats = allWeekStats();
+                const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+                if (kpiTrendChart) kpiTrendChart.destroy();
+                kpiTrendChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: stats.map((_, i) => `Week ${i+1}`),
+                        datasets: [
+                            { label: 'Blended', data: stats.map(s => s.blended), borderColor: '#8b5cf6', backgroundColor: 'rgba(139,92,246,0.1)', borderWidth: 3, tension: 0.4, pointRadius: 5, fill: true },
+                            { label: 'STR %', data: stats.map(s => s.str), borderColor: '#f0b429', backgroundColor: 'rgba(240,180,41,0.05)', borderWidth: 3, tension: 0.4, pointRadius: 5, fill: true, yAxisID: 'y1' }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { labels: { color: isDark ? '#9aa4bf' : '#555' } } },
+                        scales: {
+                            x: { ticks: { color: isDark ? '#9aa4bf' : '#555' }, grid: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)' } },
+                            y: { position: 'left', min: 4.0, max: 5.0, ticks: { color: '#8b5cf6', stepSize: 0.1 }, grid: { color: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)' } },
+                            y1: { position: 'right', min: 0, max: 60, ticks: { color: '#f0b429', stepSize: 10 }, grid: { drawOnChartArea: false } }
+                        }
+                    }
+                });
+            }
+
+            function updateAHT() {
+                const s = parseInt($('aht-secs-input')?.value) || 0;
+                if ($('sum-aht-mins')) $('sum-aht-mins').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+                saveToLocalStorage();
+            }
+
+            function refreshAll() {
+                buildStatCards(); buildKPISidebar(); buildSummaryCard();
+                for (let w = 0; w < NUM_WEEKS; w++) rebuildWeekRows(w);
+                if (currentTab === 'aht') ahtRecalc();
+                if (currentTab === 'monthly') buildMonthlyTab();
+                if (currentTab === 'kpi') buildKPITab();
+                saveToLocalStorage();
+            }
+
+            window.addRow = function(w) { weekData[w].push({ date: '', k: '', c: '', calls: '' }); rebuildWeekRows(w); refreshAll(); };
+            window.deleteRow = function(w, r) { weekData[w].splice(r, 1); if (weekData[w].length === 0) weekData[w] = [{ date: '', k: '', c: '', calls: '' }]; rebuildWeekRows(w); refreshAll(); };
+            window.setVal = function(w, r, field, val) { weekData[w][r][field] = val; refreshAll(); };
+            window.toggleWeekCollapse = function(w) { weekCollapsed[w] = !weekCollapsed[w]; const content = $(`week-content-${w}`); if (content) { if (weekCollapsed[w]) content.classList.add('collapsed'); else content.classList.remove('collapsed'); } const icon = $(`week-icon-${w}`); if (icon) icon.textContent = weekCollapsed[w] ? '▸' : '▾'; saveToLocalStorage(); };
+
+            window.ahtAddRow = function() { ahtWeeks[ahtCurrentWeek].push(''); saveToLocalStorage(); ahtRenderTable(); ahtRecalc(); setTimeout(() => { const inputs = document.querySelectorAll('.aht-time-input'); if (inputs.length) inputs[inputs.length - 1].focus(); }, 50); };
+            window.ahtDeleteRow = function(idx) { ahtWeeks[ahtCurrentWeek].splice(idx, 1); saveToLocalStorage(); ahtRenderTable(); ahtRecalc(); };
+            window.ahtUpdateRow = function(idx, val) { ahtWeeks[ahtCurrentWeek][idx] = val; const secs = ahtParseTime(val); const secsEl = $(`aht-secs-${idx}`), input = $(`aht-inp-${idx}`); if (secsEl) secsEl.textContent = secs !== null ? secs + 's' : '–'; if (input) input.classList.toggle('invalid', secs === null && val.trim() !== ''); saveToLocalStorage(); ahtRecalc(); };
+            window.ahtSwitchWeek = function() { ahtCurrentWeek = parseInt($('aht-week-select').value); $('aht-week-label').textContent = `Week ${ahtCurrentWeek+1}`; ahtRenderTable(); ahtRecalc(); };
+            window.ahtResetWeek = function() { if (!confirm(`Reset Week ${ahtCurrentWeek+1}?`)) return; ahtWeeks[ahtCurrentWeek] = []; saveToLocalStorage(); ahtRenderTable(); ahtRecalc(); };
+            window.ahtExportCSV = function() { const calls = ahtWeeks[ahtCurrentWeek]; let csv = `Call,Talk Time,Seconds\n`; calls.forEach((v, i) => { const s = ahtParseTime(v); csv += `${i+1},${v},${s!==null?s:'–'}\n`; }); const secsList = calls.map(v => ahtParseTime(v)).filter(v => v !== null); const total = secsList.reduce((a, b) => a + b, 0); const avg = secsList.length ? Math.round(total / secsList.length) : 0; csv += `\nTotal,${secsList.length}\nAHT,${ahtFormatTime(avg)} (${avg}s)\n`; dlCSV(csv, `aht_week${ahtCurrentWeek+1}.csv`); };
+
+            function dlCSV(csv, fname) { const blob = new Blob([csv], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; a.click(); URL.revokeObjectURL(a.href); }
+
+            window.exportCSV = function() { let csv = 'Week,Date,Survey K,Survey C,Calls\n'; weekData.forEach((rows, w) => rows.forEach(r => csv += `Week ${w+1},${r.date},${r.k},${r.c},${r.calls}\n`)); csv += '\nSummary\n'; csv += `Agent,${$('agent-name')?.value||''}\nAHT Secs,${$('aht-secs-input')?.value||''}\n`; csv += `Hold %,${$('hold-pct')?.value||''}\nTransfer %,${$('transfer-pct')?.value||''}\nTTS %,${$('tts-pct')?.value||''}\n`; csv += '\nAHT Calculator\n'; ahtWeeks.forEach((calls, w) => calls.forEach((c, i) => csv += `Week ${w+1},Call ${i+1},${c}\n`)); dlCSV(csv, 'qa_dashboard_full.csv'); showToast('📤 CSV exported', 'success'); };
+            window.resetAll = function() { if (!confirm('Reset ALL data?')) return; weekData = Array.from({ length: NUM_WEEKS }, () => [{ date: '', k: '', c: '', calls: '' }, { date: '', k: '', c: '', calls: '' }, { date: '', k: '', c: '', calls: '' }]); ahtWeeks = Array.from({ length: NUM_AHT_WEEKS }, () => []); weekCollapsed = Array(NUM_WEEKS).fill(false); ['agent-name', 'aht-secs-input', 'hold-pct', 'transfer-pct', 'tts-pct'].forEach(id => { if ($(id)) $(id).value = ''; }); if ($('sum-aht-mins')) $('sum-aht-mins').textContent = '0:00'; localStorage.removeItem('qa_scorecard_v4'); ahtCurrentWeek = 0; if ($('aht-week-select')) $('aht-week-select').value = '0'; buildWeekTables(); ahtRenderTable(); refreshAll(); showToast('🔄 All data reset', 'info'); };
+
+            function switchTab(name) {
+                currentTab = name;
+                document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+                document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+                const page = $(`tab-${name}`); const btn = document.querySelector(`[data-tab="${name}"]`);
+                if (page) page.classList.add('active');
+                if (btn) btn.classList.add('active');
+                localStorage.setItem('qa_active_tab', name);
+                setTimeout(() => {
+                    if (name === 'aht') { ahtRecalc(); ahtDrawChart(); }
+                    if (name === 'monthly') { buildMonthlyTab(); drawMonthlyBarChart(); }
+                    if (name === 'kpi') { buildKPITab(); drawKPITrendChart(); }
+                }, 150);
+            }
+
+            function showToast(msg, type = 'info') { const container = $('toast-container'); const toast = document.createElement('div'); toast.className = `toast toast-${type}`; toast.textContent = msg; container.appendChild(toast); setTimeout(() => toast.remove(), 3400); }
+
+            window.triggerImportCSV = function() { $('importCsvInput').click(); };
+            window.handleCSVImport = function(event) {
+                const file = event.target.files[0]; if (!file) return;
+                if (!file.name.toLowerCase().endsWith('.csv')) { showToast('Invalid file', 'error'); event.target.value = ''; return; }
+                const reader = new FileReader();
+                reader.onload = function(e) { try { const count = parseAndRestoreCSV(e.target.result); showToast(`✅ ${count} records imported`, 'success'); buildWeekTables(); ahtRenderTable(); refreshAll(); } catch (err) { showToast('❌ Parse error', 'error'); } };
+                reader.onerror = () => showToast('❌ Read error', 'error');
+                reader.readAsText(file, 'UTF-8');
+                event.target.value = '';
+            };
+
+            function parseAndRestoreCSV(csvText) {
+                const lines = csvText.split(/\r?\n/).map(l => l.trim()).filter(l => l);
+                if (!lines.length) throw new Error('Empty');
+                const newWeekData = Array.from({ length: NUM_WEEKS }, () => []);
+                const newAhtWeeks = Array.from({ length: NUM_AHT_WEEKS }, () => []);
+                let section = 'scorecard', skipped = false, total = 0; const summary = {};
+                for (const line of lines) {
+                    if (line.toLowerCase() === 'summary') { section = 'summary'; continue; }
+                    if (line.toLowerCase().startsWith('aht calculator')) { section = 'aht'; continue; }
+                    if (section === 'scorecard') {
+                        if (!skipped && line.startsWith('Week,') && line.includes('Survey K')) { skipped = true; continue; }
+                        const p = parseCSVLine(line);
+                        if (p.length >= 5 && p[0].toLowerCase().startsWith('week')) { const m = p[0].match(/week\s*(\d+)/i); if (m && +m[1] >= 1 && +m[1] <= NUM_WEEKS) { newWeekData[+m[1] - 1].push({ date: p[1] || '', k: p[2] || '', c: p[3] || '', calls: p[4] || '' }); total++; } }
+                    } else if (section === 'summary') { const p = parseCSVLine(line); if (p.length >= 2) summary[p[0].trim().toLowerCase()] = p[1].trim(); }
+                    else if (section === 'aht') { const p = parseCSVLine(line); if (p.length >= 3 && p[0].toLowerCase().startsWith('week')) { const m = p[0].match(/week\s*(\d+)/i); if (m && +m[1] >= 1 && +m[1] <= NUM_AHT_WEEKS) { newAhtWeeks[+m[1] - 1].push(p[2] || ''); total++; } } }
+                }
+                for (let w = 0; w < NUM_WEEKS; w++) if (!newWeekData[w].length) newWeekData[w] = [{ date: '', k: '', c: '', calls: '' }];
+                weekData = newWeekData; ahtWeeks = newAhtWeeks;
+                setTimeout(() => { if (summary['agent'] && $('agent-name')) $('agent-name').value = summary['agent']; if (summary['aht secs'] && $('aht-secs-input')) { $('aht-secs-input').value = summary['aht secs']; updateAHT(); } if (summary['hold %'] && $('hold-pct')) $('hold-pct').value = summary['hold %']; if (summary['transfer %'] && $('transfer-pct')) $('transfer-pct').value = summary['transfer %']; if (summary['tts %'] && $('tts-pct')) $('tts-pct').value = summary['tts %']; saveToLocalStorage(); }, 100);
+                return total;
+            }
+
+            function parseCSVLine(line) { const result = []; let cur = '', inQ = false; for (const ch of line) { if (ch === '"') inQ = !inQ; else if (ch === ',' && !inQ) { result.push(cur.trim()); cur = ''; } else cur += ch; } result.push(cur.trim()); return result; }
+
+            function init() {
+                loadFromLocalStorage();
+                setThemeFromStorage();
+                buildWeekTables();
+                buildStatCards();
+                buildKPISidebar();
+                buildSummaryCard();
+                ahtRenderTable();
+                ahtRecalc();
+                document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+                const savedTab = localStorage.getItem('qa_active_tab');
+                if (savedTab && $(`tab-${savedTab}`)) switchTab(savedTab);
+                ['agent-name', 'aht-secs-input', 'hold-pct', 'transfer-pct', 'tts-pct', 'thresh-good', 'thresh-avg'].forEach(id => { const el = $(id); if (el) el.addEventListener('input', () => { if (id === 'aht-secs-input') updateAHT(); saveToLocalStorage(); }); });
+            }
+
+            window.cycleTheme = cycleTheme;
+            window.toggleTheme = cycleTheme;
+            window.switchTab = switchTab;
+            window.saveToLocalStorage = saveToLocalStorage;
+            window.updateAHT = updateAHT;
+            window.ahtRecalc = ahtRecalc;
+            window.ahtRenderTable = ahtRenderTable;
+
+            document.addEventListener('DOMContentLoaded', init);
+        })();
+    </script>
 </body>
 </html>
